@@ -1,0 +1,4 @@
+---
+layout: null
+---
+[{% assign first = true %}{% for f in site.static_files %}{% assign ext = f.extname | downcase %}{% if ext == ".html" or ext == ".htm" %}{% assign lower_path = f.path | downcase %}{% unless lower_path == "/index.html" or lower_path == "/index.htm" %}{% unless first %},{% endunless %}{% assign first = false %}{{ f.path | jsonify }}{% endunless %}{% endif %}{% endfor %}]
