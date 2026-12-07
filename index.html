@@ -16,12 +16,16 @@
       --accent: #b45309;
       --accent-hover: #92400e;
       --accent-fg: #ffffff;
+      --accent-soft: #fef3c7;
       --ok-bg: #ecfdf5;
       --ok-border: #047857;
       --ok-text: #065f46;
       --bad-bg: #fef2f2;
       --bad-border: #b91c1c;
       --bad-text: #991b1b;
+      --hint-bg: #eff6ff;
+      --hint-border: #1d4ed8;
+      --hint-text: #1e3a8a;
       --radius: 14px;
       --shadow: 0 6px 22px rgba(28, 25, 23, 0.08);
     }
@@ -37,12 +41,16 @@
         --accent: #f59e0b;
         --accent-hover: #fbbf24;
         --accent-fg: #1c1917;
+        --accent-soft: #3b2d12;
         --ok-bg: #0f2e24;
         --ok-border: #34d399;
         --ok-text: #a7f3d0;
         --bad-bg: #361717;
         --bad-border: #f87171;
         --bad-text: #fecaca;
+        --hint-bg: #172554;
+        --hint-border: #60a5fa;
+        --hint-text: #dbeafe;
         --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
       }
     }
@@ -190,6 +198,36 @@
       font-size: 0.875rem;
       color: var(--text-muted);
       overflow-wrap: anywhere;
+    }
+
+    .progress-badge {
+      display: inline-block;
+      margin: 8px 0 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .progress-badge.is-review {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .progress-badge.is-refresh {
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    .progress-badge.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
 
     .card-actions {
@@ -488,6 +526,43 @@
         };
       }
 
+      function getProgressBadge(progress, nowMs) {
+        if (!progress || typeof progress.lastPracticedAt !== 'number' || !isFinite(progress.lastPracticedAt)) {
+          return null;
+        }
+        var hours = Math.max(0, (nowMs - progress.lastPracticedAt) / 3600000);
+        var when;
+        var daysAgo;
+        if (hours < 20) {
+          when = 'Practiced today';
+          daysAgo = 0;
+        } else if (hours < 44) {
+          when = 'Practiced yesterday';
+          daysAgo = 1;
+        } else {
+          daysAgo = Math.round(hours / 24);
+          when = 'Practiced ' + daysAgo + ' days ago';
+        }
+
+        var itemsMap = progress.items && typeof progress.items === 'object' ? progress.items : {};
+        var keys = Object.keys(itemsMap);
+        var trickyCount = 0;
+        for (var i = 0; i < keys.length; i += 1) {
+          var entry = itemsMap[keys[i]];
+          if (entry && entry.needsReview === true) {
+            trickyCount += 1;
+          }
+        }
+
+        if (trickyCount > 0) {
+          return { text: when + ' \u00b7 ' + trickyCount + ' to review', tone: 'review' };
+        }
+        if (daysAgo >= 2) {
+          return { text: when + ' \u00b7 Ready for a quick refresher', tone: 'refresh' };
+        }
+        return { text: when + ' \u00b7 All caught up', tone: 'ok' };
+      }
+
       if (typeof window === 'undefined' || typeof document === 'undefined') {
         if (typeof module !== 'undefined' && module.exports) {
           module.exports = {
@@ -497,7 +572,8 @@
             isValidTestPath: isValidTestPath,
             normalizeManifestPaths: normalizeManifestPaths,
             formatFilename: formatFilename,
-            resolveRepoConfig: resolveRepoConfig
+            resolveRepoConfig: resolveRepoConfig,
+            getProgressBadge: getProgressBadge
           };
         }
         return;
@@ -613,6 +689,16 @@
         }
       }
 
+      function readLocalProgress(repoPath) {
+        try {
+          var raw = window.localStorage.getItem('practice-tests:v1:' + repoPath);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
       function renderTestList() {
         var query = (searchInput.value || '').trim().toLowerCase();
         var visible = allItems.filter(function (item) {
@@ -642,6 +728,7 @@
           return;
         }
 
+        var nowMs = Date.now();
         var list = document.createElement('ul');
         list.className = 'test-list';
         list.setAttribute('role', 'list');
@@ -663,6 +750,14 @@
           sub.className = 'test-file';
           sub.textContent = item.path;
           meta.appendChild(sub);
+
+          var badgeInfo = getProgressBadge(readLocalProgress(item.path), nowMs);
+          if (badgeInfo) {
+            var badgeEl = document.createElement('p');
+            badgeEl.className = 'progress-badge is-' + badgeInfo.tone;
+            badgeEl.textContent = badgeInfo.text;
+            meta.appendChild(badgeEl);
+          }
 
           li.appendChild(meta);
 
@@ -818,6 +913,18 @@
 
       searchInput.addEventListener('input', function () {
         renderTestList();
+      });
+
+      window.addEventListener('pageshow', function () {
+        if (allItems.length > 0) {
+          renderTestList();
+        }
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && allItems.length > 0) {
+          renderTestList();
+        }
       });
 
       loadTests(false);
