@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hailey's Volcano &amp; Rock Quiz</title>
+  <style>
+    /* Design tokens with automatic light/dark adaptation */
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efebe2;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #d6d3cd;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --ok-text: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-border: #b91c1c;
+      --bad-text: #991b1b;
+      --hint-bg: #eff6ff;
+      --hint-border: #1d4ed8;
+      --hint-text: #1e3a8a;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(28, 25, 23, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161412;
+        --surface: #221f1c;
+        --surface-subtle: #2d2925;
+        --text: #f5f5f4;
+        --text-muted: #c7c2bc;
+        --border: #44403c;
+        --accent: #f59e0b;
+        --accent-hover: #fbbf24;
+        --accent-soft: #3b2d12;
+        --ok-bg: #0f2e24;
+        --ok-border: #34d399;
+        --ok-text: #a7f3d0;
+        --bad-bg: #361717;
+        --bad-border: #f87171;
+        --bad-text: #fecaca;
+        --hint-bg: #172554;
+        --hint-border: #60a5fa;
+        --hint-text: #dbeafe;
+        --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    .header {
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Progress and score bar */
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .round-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Main question or summary card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      font-size: clamp(1.1rem, 3.8vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .hint-row {
+      margin-bottom: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-hint {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--hint-border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .btn-hint:focus-visible,
+    .option-btn:focus-visible,
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--hint-border);
+      background: var(--hint-bg);
+      color: var(--hint-text);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow-wrap: break-word;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex: 0 0 auto;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .option-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--ok-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--bad-border);
+      color: #ffffff;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+    }
+
+    .feedback.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .feedback-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .feedback-body {
+      margin: 0;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      flex: 1 1 200px;
+    }
+
+    .btn-primary {
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary {
+        color: #161412;
+      }
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .score-big {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 800;
+    }
+
+    .missed-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .missed-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .missed-term {
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1 class="title">Hailey's Volcano &amp; Rock Quiz</h1>
+      <p class="subtitle">Earth's Features &amp; Processes &bull; Lesson 2 Vocabulary (20 Questions)</p>
+    </header>
+
+    <!-- Progress bar and live score -->
+    <section class="status-card" aria-label="Quiz progress">
+      <div class="status-row">
+        <span id="progress-text">Question 1 of 20</span>
+        <span id="round-pill" class="round-pill">All 20</span>
+        <span id="score-text">Score: 0</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Active question view -->
+    <section id="quiz-card" class="card" aria-live="polite">
+      <h2 id="question-text" class="question-text"></h2>
+
+      <div class="hint-row">
+        <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
+          Show Hint
+        </button>
+        <div id="hint-box" class="hint-box hidden"></div>
+      </div>
+
+      <div id="options-list" class="options" role="group" aria-label="Answer choices"></div>
+
+      <div id="feedback-box" class="feedback hidden">
+        <p id="feedback-title" class="feedback-title"></p>
+        <p id="feedback-body" class="feedback-body"></p>
+      </div>
+
+      <div class="actions">
+        <button id="next-btn" type="button" class="btn-primary hidden">Next Question</button>
+      </div>
+    </section>
+
+    <!-- End-of-round summary view -->
+    <section id="summary-card" class="card hidden" aria-live="polite">
+      <p id="summary-score" class="score-big"></p>
+      <p id="summary-message"></p>
+
+      <div class="actions">
+        <button id="retry-missed-btn" type="button" class="btn-primary">Retry Missed Only</button>
+        <button id="restart-all-btn" type="button" class="btn-secondary">Restart All 20</button>
+      </div>
+
+      <div id="missed-section" class="hidden">
+        <h3>Terms to review</h3>
+        <ul id="missed-list" class="missed-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Complete bank of 20 questions (2 per vocabulary term).
+      var QUESTION_BANK = [
+        {
+          id: 1,
+          term: "Cone volcano",
+          stem: "A volcano has thick lava that moves slowly and traps pressure until it blasts outward. Which term fits it best?",
+          options: ["Cone volcano", "Shield volcano", "Basalt", "Model"],
+          answer: "Cone volcano",
+          hint: "Picture a steep volcano where sticky lava holds gas in until it pops.",
+          rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. A shield volcano has thin, fast lava, basalt is a cooled rock, and a model is a pretend copy."
+        },
+        {
+          id: 2,
+          term: "Shield volcano",
+          stem: "Runny lava races downhill from a volcano without a big explosion. What kind of volcano is this?",
+          options: ["Shield volcano", "Cone volcano", "Felsite", "Experiment"],
+          answer: "Shield volcano",
+          hint: "Think of fast, thin lava spreading wide instead of blowing up.",
+          rationale: "A shield volcano has fast-flowing, thin lava that does not usually erupt with an explosion. Cone volcanoes trap pressure with thick lava, while felsite is cooled rock."
+        },
+        {
+          id: 3,
+          term: "Felsite",
+          stem: "Hailey spots a pale gray rock that formed after thick, slow-moving lava cooled. Which word matches it?",
+          options: ["Felsite", "Basalt", "Lava", "Cone volcano"],
+          answer: "Felsite",
+          hint: "Match two clues together: light color + slow, thick lava.",
+          rationale: "Felsite forms when thick, slow-moving lava cools and is usually light in color. Basalt is usually very dark, lava is still liquid, and a cone volcano is the landform."
+        },
+        {
+          id: 4,
+          term: "Basalt",
+          stem: "Thin, fast-moving lava cools into a very dark stone along the ground. What is this rock called?",
+          options: ["Basalt", "Felsite", "Lava", "Shield volcano"],
+          answer: "Basalt",
+          hint: "Pair fast, runny lava with a very dark cooled stone.",
+          rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark in color. Felsite is light-colored from thick lava, and a shield volcano is the volcano itself, not the rock."
+        },
+        {
+          id: 5,
+          term: "Model",
+          stem: "A real volcano is too huge and dangerous for class, so Hailey builds a foam version. What did she make?",
+          options: ["Model", "Experiment", "Volcano", "Rock"],
+          answer: "Model",
+          hint: "Focus on the stand-in object itself, not the test you run with it.",
+          rationale: "A model is a pretend version of something scientists use when the real thing is too big, small, or complicated. An experiment is the test, not the foam build."
+        },
+        {
+          id: 6,
+          term: "Experiment",
+          stem: "Hailey compares thick soap and thin soap to answer why bubbles get trapped. What is she doing?",
+          options: ["Experiment", "Model", "Erupt", "Basalt"],
+          answer: "Experiment",
+          hint: "Look for the action of testing an idea to learn something new.",
+          rationale: "An experiment is a test used to discover new information about a question. The soap is a stand-in, whereas comparing them to answer a question is the test."
+        },
+        {
+          id: 7,
+          term: "Lava",
+          stem: "Glowing melted stone pours down a mountainside right after a blast. Which word names that material?",
+          options: ["Lava", "Rock", "Felsite", "Erupt"],
+          answer: "Lava",
+          hint: "Notice that it is still melted and flowing, not hardened yet.",
+          rationale: "Lava is liquid rock that flows or explodes from a volcano. Rock and felsite are solid, and erupt names the event instead of the melted material."
+        },
+        {
+          id: 8,
+          term: "Rock",
+          stem: "Workers dig up a hard, natural material buried beneath a playground. Which vocabulary word fits best?",
+          options: ["Rock", "Lava", "Model", "Volcano"],
+          answer: "Rock",
+          hint: "Look for a general word for solid earth material above or below ground.",
+          rationale: "Rock is a solid natural material found on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is a high landform with an opening."
+        },
+        {
+          id: 9,
+          term: "Erupt",
+          stem: "Which word describes the moment lava suddenly shoots out of a volcano?",
+          options: ["Erupt", "Volcano", "Lava", "Experiment"],
+          answer: "Erupt",
+          hint: "Pick the action word for what happens, not the mountain or melted stone.",
+          rationale: "Erupt means when lava quickly comes out of a volcano. Volcano names the landform and lava names the liquid rock, so neither describes the sudden action."
+        },
+        {
+          id: 10,
+          term: "Volcano",
+          stem: "Hikers climb a high area of land with an opening at the top where lava can escape. What is it?",
+          options: ["Volcano", "Erupt", "Rock", "Basalt"],
+          answer: "Volcano",
+          hint: "You are naming the whole landform, not the material or action.",
+          rationale: "A volcano is a high area of land with an opening where lava flows or explodes out from. Erupt is the action, and rock or basalt is solid material."
+        },
+        {
+          id: 11,
+          term: "Cone volcano",
+          stem: "Which description matches a cone volcano?",
+          options: [
+            "Slow-flowing, thick lava that usually explodes",
+            "Fast-flowing, thin lava that rarely explodes",
+            "A light-colored cooled rock on the ground",
+            "A pretend copy used when the real thing is too big"
+          ],
+          answer: "Slow-flowing, thick lava that usually explodes",
+          hint: "Ask how the lava moves first, then whether it explodes.",
+          rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. Fast, thin lava belongs to a shield volcano, and light cooled rock is felsite."
+        },
+        {
+          id: 12,
+          term: "Shield volcano",
+          stem: "Why does a shield volcano usually NOT erupt with a big explosion?",
+          options: [
+            "Its lava is thin and fast-flowing",
+            "Its lava is thick and slow-flowing",
+            "It only has solid rock and no opening",
+            "It is only a classroom stand-in"
+          ],
+          answer: "Its lava is thin and fast-flowing",
+          hint: "Compare how easily runny liquid moves versus sticky liquid.",
+          rationale: "A shield volcano has fast-flowing, thin lava, so it does not usually erupt with an explosion. Thick, slow lava fits a cone volcano instead."
+        },
+        {
+          id: 13,
+          term: "Felsite",
+          stem: "Two cooled lava rocks sit on a table: one very dark, one light. Which clue points to felsite?",
+          options: [
+            "Light color, formed from thick, slow-moving lava",
+            "Very dark color, formed from thin, fast-moving lava",
+            "Still glowing liquid moving downhill",
+            "A high landform with an opening at the top"
+          ],
+          answer: "Light color, formed from thick, slow-moving lava",
+          hint: "Check both shade and lava speed—don't swap it with basalt.",
+          rationale: "Felsite is usually light in color and forms when thick, slow-moving lava cools. Very dark rock from thin, fast-moving lava is basalt."
+        },
+        {
+          id: 14,
+          term: "Basalt",
+          stem: "Which statement is true about basalt?",
+          options: [
+            "It is usually very dark and forms from thin, fast-moving lava",
+            "It is usually light and forms from thick, slow-moving lava",
+            "It is liquid rock before it cools",
+            "It is the moment lava shoots out quickly"
+          ],
+          answer: "It is usually very dark and forms from thin, fast-moving lava",
+          hint: "Remember basalt is already cooled solid stone, not melted flow.",
+          rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark. Felsite is light from thick lava, lava is still liquid, and erupt is the action."
+        },
+        {
+          id: 15,
+          term: "Model",
+          stem: "In science class, what makes a small clay volcano a model instead of an experiment?",
+          options: [
+            "It is a pretend version standing in for something too big",
+            "It is a test done to answer a question",
+            "It is liquid rock pouring down a slope",
+            "It is a natural solid dug from underground"
+          ],
+          answer: "It is a pretend version standing in for something too big",
+          hint: "Separate the stand-in thing from the test you might run with it.",
+          rationale: "A model is a pretend version used when the real thing is too big, small, or complicated. A test to discover new information is an experiment."
+        },
+        {
+          id: 16,
+          term: "Experiment",
+          stem: "Which science-class choice best fits the word experiment?",
+          options: [
+            "Running a test to discover new information about a question",
+            "Building a pretend version just because the real one is huge",
+            "Naming a dark rock made from fast, thin lava",
+            "Pointing to the opening at the top of a high landform"
+          ],
+          answer: "Running a test to discover new information about a question",
+          hint: "Look for finding out an answer by testing, not just building a copy.",
+          rationale: "An experiment is a test used to discover new information about a question. Building a pretend copy is a model, even if you later use it in a test."
+        },
+        {
+          id: 17,
+          term: "Lava",
+          stem: "How is lava different from rock on your study guide?",
+          options: [
+            "Lava is liquid rock from a volcano, while rock is solid",
+            "Lava is always light in color, while rock is always dark",
+            "Lava is found only under playgrounds, never at volcanoes",
+            "Lava is a test, while rock is a pretend copy"
+          ],
+          answer: "Lava is liquid rock from a volcano, while rock is solid",
+          hint: "Compare melted versus hardened—not light versus dark.",
+          rationale: "Lava is liquid rock that flows or explodes from a volcano, while rock is a solid natural material. Color separates felsite and basalt, not lava and rock."
+        },
+        {
+          id: 18,
+          term: "Rock",
+          stem: "Which pair of clues matches the study guide definition of rock?",
+          options: [
+            "Solid natural material; found on and under Earth's surface",
+            "Liquid material; only found shooting into the air",
+            "Pretend classroom item; used when real things are too small",
+            "High landform; has an opening at the top"
+          ],
+          answer: "Solid natural material; found on and under Earth's surface",
+          hint: "Check both where it can be found—above ground counts too.",
+          rationale: "Rock is a solid natural material found both on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is the high landform."
+        },
+        {
+          id: 19,
+          term: "Erupt",
+          stem: "A classmate mixes up volcano and erupt. Which clue belongs to erupt?",
+          options: [
+            "When lava quickly comes out of a volcano",
+            "A high area of land with an opening",
+            "A dark stone made when thin lava cools",
+            "A light stone made when thick lava cools"
+          ],
+          answer: "When lava quickly comes out of a volcano",
+          hint: "One names the place; the other names what happens there.",
+          rationale: "Erupt means when lava quickly comes out of a volcano. A volcano is the high area of land, while basalt and felsite are cooled rocks."
+        },
+        {
+          id: 20,
+          term: "Volcano",
+          stem: "Which clue names the volcano itself rather than what comes out of it?",
+          options: [
+            "A high area of land with an opening for lava",
+            "Liquid rock flowing down a slope",
+            "Lava coming out quickly",
+            "Thick, slow lava cooling into a light stone"
+          ],
+          answer: "A high area of land with an opening for lava",
+          hint: "Look for the land feature that holds the opening.",
+          rationale: "A volcano is a high area of land with an opening where lava flows or explodes out from. The other choices describe lava, erupting, or felsite."
+        }
+      ];
+
+      // In-memory state only (no web storage, cookies, or clipboard).
+      var state = {
+        deck: [],
+        index: 0,
+        score: 0,
+        missed: [],
+        isRetryRound: false,
+        answered: false,
+        currentOptions: []
+      };
+
+      var LETTERS = ["A", "B", "C", "D"];
+
+      var el = {
+        progressText: document.getElementById("progress-text"),
+        roundPill: document.getElementById("round-pill"),
+        scoreText: document.getElementById("score-text"),
+        progressFill: document.getElementById("progress-fill"),
+        quizCard: document.getElementById("quiz-card"),
+        questionText: document.getElementById("question-text"),
+        hintBtn: document.getElementById("hint-btn"),
+        hintBox: document.getElementById("hint-box"),
+        optionsList: document.getElementById("options-list"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackBody: document.getElementById("feedback-body"),
+        nextBtn: document.getElementById("next-btn"),
+        summaryCard: document.getElementById("summary-card"),
+        summaryScore: document.getElementById("summary-score"),
+        summaryMessage: document.getElementById("summary-message"),
+        retryMissedBtn: document.getElementById("retry-missed-btn"),
+        restartAllBtn: document.getElementById("restart-all-btn"),
+        missedSection: document.getElementById("missed-section"),
+        missedList: document.getElementById("missed-list")
+      };
+
+      // Fisher-Yates shuffle returning a new array.
+      function shuffle(items) {
+        var copy = items.slice();
+        var i;
+        var j;
+        var temp;
+        for (i = copy.length - 1; i > 0; i -= 1) {
+          j = Math.floor(Math.random() * (i + 1));
+          temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function startRound(questions, isRetryRound) {
+        state.deck = questions.slice();
+        state.index = 0;
+        state.score = 0;
+        state.missed = [];
+        state.isRetryRound = Boolean(isRetryRound);
+        state.answered = false;
+
+        el.summaryCard.classList.add("hidden");
+        el.quizCard.classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function updateStatus(completedCount) {
+        var total = state.deck.length;
+        var shownNumber = Math.min(state.index + 1, total);
+        var pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+        el.progressText.textContent = "Question " + shownNumber + " of " + total;
+        el.roundPill.textContent = state.isRetryRound ? "Missed Retry" : "All 20";
+        el.scoreText.textContent = "Score: " + state.score;
+        el.progressFill.style.width = pct + "%";
+      }
+
+      function renderQuestion() {
+        var item = state.deck[state.index];
+        var i;
+
+        state.answered = false;
+        state.currentOptions = shuffle(item.options);
+
+        updateStatus(state.index);
+
+        el.questionText.textContent = item.stem;
+        el.hintBox.textContent = item.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintBtn.textContent = "Show Hint";
+        el.hintBtn.setAttribute("aria-expanded", "false");
+
+        el.feedbackBox.classList.add("hidden");
+        el.feedbackBox.classList.remove("is-correct", "is-wrong");
+        el.nextBtn.classList.add("hidden");
+        el.nextBtn.textContent = state.index === state.deck.length - 1 ? "See Results" : "Next Question";
+
+        el.optionsList.textContent = "";
+
+        for (i = 0; i < state.currentOptions.length; i += 1) {
+          (function (choiceText, letter) {
+            var btn = document.createElement("button");
+            var badge = document.createElement("span");
+            var label = document.createElement("span");
+
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("data-choice", choiceText);
+
+            badge.className = "option-letter";
+            badge.textContent = letter;
+
+            label.textContent = choiceText;
+
+            btn.appendChild(badge);
+            btn.appendChild(label);
+            btn.addEventListener("click", function () {
+              handleAnswer(choiceText);
+            });
+
+            el.optionsList.appendChild(btn);
+          }(state.currentOptions[i], LETTERS[i]));
+        }
+      }
+
+      function handleAnswer(selectedText) {
+        var item;
+        var isCorrect;
+        var buttons;
+        var i;
+        var btn;
+        var choice;
+
+        if (state.answered) {
+          return;
+        }
+
+        state.answered = true;
+        item = state.deck[state.index];
+        isCorrect = selectedText === item.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+        } else {
+          state.missed.push(item);
+        }
+
+        buttons = el.optionsList.querySelectorAll(".option-btn");
+        for (i = 0; i < buttons.length; i += 1) {
+          btn = buttons[i];
+          choice = btn.getAttribute("data-choice");
+          btn.disabled = true;
+
+          if (choice === item.answer) {
+            btn.classList.add("is-correct");
+          } else if (choice === selectedText && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        }
+
+        el.feedbackTitle.textContent = isCorrect
+          ? "Nice job! That's " + item.answer + "."
+          : "Not quite — the right answer is " + item.answer + ".";
+        el.feedbackBody.textContent = item.rationale;
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-wrong");
+        el.feedbackBox.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+        updateStatus(state.index + 1);
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function renderSummary() {
+        var total = state.deck.length;
+        var missedCount = state.missed.length;
+        var i;
+        var item;
+        var li;
+        var termSpan;
+        var textNode;
+
+        el.quizCard.classList.add("hidden");
+        el.summaryCard.classList.remove("hidden");
+        el.progressText.textContent = "Finished " + total + " of " + total;
+        el.scoreText.textContent = "Score: " + state.score;
+        el.progressFill.style.width = "100%";
+
+        el.summaryScore.textContent = state.score + " / " + total;
+
+        if (missedCount === 0) {
+          el.summaryMessage.textContent = "Clean sweep, Hailey! You got every question in this round right.";
+          el.retryMissedBtn.classList.add("hidden");
+          el.missedSection.classList.add("hidden");
+        } else {
+          el.summaryMessage.textContent = "Solid work! Missed " + missedCount + " — retry just those with fresh option order.";
+          el.retryMissedBtn.classList.remove("hidden");
+          el.retryMissedBtn.textContent = "Retry Missed Only (" + missedCount + ")";
+          el.missedSection.classList.remove("hidden");
+        }
+
+        el.missedList.textContent = "";
+        for (i = 0; i < state.missed.length; i += 1) {
+          item = state.missed[i];
+          li = document.createElement("li");
+          li.className = "missed-item";
+
+          termSpan = document.createElement("span");
+          termSpan.className = "missed-term";
+          termSpan.textContent = item.term + ": ";
+
+          textNode = document.createTextNode(item.rationale);
+
+          li.appendChild(termSpan);
+          li.appendChild(textNode);
+          el.missedList.appendChild(li);
+        }
+      }
+
+      el.hintBtn.addEventListener("click", function () {
+        var isHidden = el.hintBox.classList.contains("hidden");
+        if (isHidden) {
+          el.hintBox.classList.remove("hidden");
+          el.hintBtn.textContent = "Hide Hint";
+          el.hintBtn.setAttribute("aria-expanded", "true");
+        } else {
+          el.hintBox.classList.add("hidden");
+          el.hintBtn.textContent = "Show Hint";
+          el.hintBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      el.nextBtn.addEventListener("click", function () {
+        if (state.index + 1 < state.deck.length) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          renderSummary();
+        }
+      });
+
+      el.retryMissedBtn.addEventListener("click", function () {
+        if (state.missed.length > 0) {
+          startRound(state.missed, true);
+        }
+      });
+
+      el.restartAllBtn.addEventListener("click", function () {
+        startRound(QUESTION_BANK, false);
+      });
+
+      startRound(QUESTION_BANK, false);
+    }());
+  </script>
+</body>
+</html>
