@@ -1,13 +1,28 @@
 # Practice Tests
 
-Clickable HTML practice tests hosted automatically via GitHub Pages.
+Clickable, evidence-based HTML practice tests hosted automatically via GitHub Pages.
 
 ## Live Links
 
-- **All Practice Tests (Home Page with Open & Copy Link buttons):**
+- **All Practice Tests (Home Page with Open, Copy Link & Spaced-Review badges):**
   <https://ainewtothegame.github.io/Practice-Tests/>
 - **Hailey's Volcano & Rock Quiz (Direct Link):**
   <https://ainewtothegame.github.io/Practice-Tests/haileys-volcano-rock-quiz.html>
+
+---
+
+## How the Quizzes Support Real Learning
+
+Each quiz is built around cognitive-science research for school-aged learners:
+- **Think First (Stepwise Multiple Choice) + Recall Check mode:** Kids try recalling the answer before seeing choices, or test pure memory with zero choices.
+- **Immediate explanations + 2-step hints:** Every answer explains *why* so kids don't memorize wrong lures.
+- **Honest mastery tracking:** Missed, hinted, and **"I guessed"** questions quietly come back a few questions later until retrieved solo (capped at 2 retries per sitting to avoid frustration).
+- **Recommended 3-Session Routine:**
+  1. **Day 1:** Full Quiz in *Multiple Choice (Think First)* mode (~8 min).
+  2. **Day 2–3:** Tap **Quick Smart Review** to practice only tricky items (~3 min).
+  3. **Night before test:** Run **Recall Check** mode to confirm memory without choices.
+
+All review progress is stored **locally on each child's phone** (`localStorage`)—no accounts, no tracking, nothing leaves the device.
 
 ---
 
@@ -28,6 +43,14 @@ Clickable HTML practice tests hosted automatically via GitHub Pages.
      https://ainewtothegame.github.io/Practice-Tests/<filename>.html
      ```
    - Text or send that link to your kids—clicking it opens the interactive test right in their browser.
+
+---
+
+## Reusable Quiz Blueprint & AI Skill
+
+This repository includes the full quiz-creation blueprint and rules so any AI coding assistant can build matching tests from a teacher's quiz sheet—even when you aren't on your main laptop:
+- [`AGENTS.md`](AGENTS.md) — Repo-level rules automatically read by AI coding tools.
+- [`skills/kids-practice-test-builder/SKILL.md`](skills/kids-practice-test-builder/SKILL.md) — Complete step-by-step skill covering learning science, Pixel 8 Pro mobile layout, Family Link single-file safety, `localStorage` schema, and GitHub Pages publishing.
 
 ---
 
