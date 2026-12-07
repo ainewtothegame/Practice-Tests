@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Practice Tests</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efebe2;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #d6d3cd;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-fg: #ffffff;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --ok-text: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-border: #b91c1c;
+      --bad-text: #991b1b;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(28, 25, 23, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161412;
+        --surface: #221f1c;
+        --surface-subtle: #2d2925;
+        --text: #f5f5f4;
+        --text-muted: #c7c2bc;
+        --border: #44403c;
+        --accent: #f59e0b;
+        --accent-hover: #fbbf24;
+        --accent-fg: #1c1917;
+        --ok-bg: #0f2e24;
+        --ok-border: #34d399;
+        --ok-text: #a7f3d0;
+        --bad-bg: #361717;
+        --bad-border: #f87171;
+        --bad-text: #fecaca;
+        --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header-text {
+      min-width: 0;
+    }
+
+    .title {
+      margin: 0 0 2px;
+      font-size: clamp(1.45rem, 4.8vw, 1.85rem);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-refresh {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .search-wrap {
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .test-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .test-meta {
+      margin-bottom: 14px;
+    }
+
+    .test-title {
+      margin: 0 0 4px;
+      font-size: clamp(1.1rem, 3.6vw, 1.25rem);
+      font-weight: 700;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .test-file {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex: 1 1 180px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary.is-copied {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .state-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .state-card.is-error {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .state-title {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .state-body {
+      margin: 0 0 14px;
+      font-size: 0.96rem;
+    }
+
+    .state-card .state-body:last-child {
+      margin-bottom: 0;
+    }
+
+    .skeleton-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .skeleton-bar {
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-title {
+      height: 22px;
+      width: 68%;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-sub {
+      height: 14px;
+      width: 44%;
+      margin-bottom: 14px;
+    }
+
+    .skeleton-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skeleton-btn {
+      height: 48px;
+      flex: 1 1 180px;
+      border-radius: 12px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-bar {
+        animation: none;
+      }
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-text">
+        <h1 class="title">Practice Tests</h1>
+        <p class="subtitle">Tap a test to start, or copy a link to share.</p>
+      </div>
+      <button id="refresh-btn" type="button" class="btn-refresh">Refresh</button>
+    </header>
+
+    <div id="search-wrap" class="search-wrap" hidden>
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Filter tests by name..."
+        aria-label="Filter tests"
+      >
+    </div>
+
+    <div id="status-region" aria-live="polite" class="sr-only"></div>
+
+    <section id="content-area" aria-label="Available practice tests">
+      <div class="skeleton-list" role="status" aria-busy="true" aria-label="Loading tests">
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton-bar skeleton-title"></div>
+          <div class="skeleton-bar skeleton-sub"></div>
+          <div class="skeleton-btns">
+            <div class="skeleton-bar skeleton-btn"></div>
+            <div class="skeleton-bar skeleton-btn"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Newly uploaded tests appear here within ~1 minute.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_OWNER = 'ainewtothegame';
+      var DEFAULT_REPO = 'Practice-Tests';
+      var DEFAULT_BRANCH = 'main';
+      var MAX_TITLE_FETCHES = 30;
+      var FILTER_THRESHOLD = 6;
+
+      function getSiteBaseUrl(href) {
+        var url = new URL(href);
+        url.search = '';
+        url.hash = '';
+        if (url.pathname.endsWith('/index.html')) {
+          url.pathname = url.pathname.slice(0, -'index.html'.length);
+        } else if (url.pathname.endsWith('/index.htm')) {
+          url.pathname = url.pathname.slice(0, -'index.htm'.length);
+        } else if (!url.pathname.endsWith('/')) {
+          url.pathname += '/';
+        }
+        return url.href;
+      }
+
+      function encodePathSegment(segment) {
+        return encodeURIComponent(segment).replace(/'/g, '%27');
+      }
+
+      function buildTestUrl(repoPath, baseUrl) {
+        var cleanPath = String(repoPath || '').replace(/^\/+/, '');
+        var encoded = cleanPath
+          .split('/')
+          .filter(Boolean)
+          .map(encodePathSegment)
+          .join('/');
+        return new URL(encoded, baseUrl).href;
+      }
+
+      function isValidTestPath(repoPath) {
+        var clean = String(repoPath || '').replace(/^\/+/, '').trim();
+        if (!clean) return false;
+        if (!/\.html?$/i.test(clean)) return false;
+        var lower = clean.toLowerCase();
+        if (lower === 'index.html' || lower === 'index.htm') return false;
+        var segments = clean.split('/');
+        if (segments.some(function (seg) { return !seg || seg.startsWith('.'); })) {
+          return false;
+        }
+        return true;
+      }
+
+      function normalizeManifestPaths(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        var seen = new Set();
+        var result = [];
+        for (var i = 0; i < rawList.length; i += 1) {
+          if (typeof rawList[i] !== 'string') continue;
+          var clean = rawList[i].replace(/^\/+/, '').trim();
+          if (!isValidTestPath(clean) || seen.has(clean)) continue;
+          seen.add(clean);
+          result.push(clean);
+        }
+        result.sort(function (a, b) {
+          return a.localeCompare(b, undefined, { sensitivity: 'base' });
+        });
+        return result;
+      }
+
+      function formatFilename(repoPath) {
+        var clean = String(repoPath || '').replace(/^\/+/, '');
+        var base = clean.split('/').pop() || clean;
+        var withoutExt = base.replace(/\.html?$/i, '');
+        var words = withoutExt
+          .replace(/[-_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!words) return clean;
+        return words.replace(/\b([a-z])/g, function (_, ch) {
+          return ch.toUpperCase();
+        });
+      }
+
+      function resolveRepoConfig(loc) {
+        var host = (loc && loc.hostname) || '';
+        if (host.endsWith('.github.io')) {
+          var owner = host.slice(0, -'.github.io'.length);
+          var parts = ((loc && loc.pathname) || '').split('/').filter(Boolean);
+          return {
+            owner: owner || DEFAULT_OWNER,
+            repo: parts[0] || DEFAULT_REPO,
+            branch: DEFAULT_BRANCH
+          };
+        }
+        return {
+          owner: DEFAULT_OWNER,
+          repo: DEFAULT_REPO,
+          branch: DEFAULT_BRANCH
+        };
+      }
+
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
+        if (typeof module !== 'undefined' && module.exports) {
+          module.exports = {
+            getSiteBaseUrl: getSiteBaseUrl,
+            encodePathSegment: encodePathSegment,
+            buildTestUrl: buildTestUrl,
+            isValidTestPath: isValidTestPath,
+            normalizeManifestPaths: normalizeManifestPaths,
+            formatFilename: formatFilename,
+            resolveRepoConfig: resolveRepoConfig
+          };
+        }
+        return;
+      }
+
+      var contentArea = document.getElementById('content-area');
+      var refreshBtn = document.getElementById('refresh-btn');
+      var searchWrap = document.getElementById('search-wrap');
+      var searchInput = document.getElementById('search-input');
+      var statusRegion = document.getElementById('status-region');
+
+      var siteBaseUrl = getSiteBaseUrl(window.location.href);
+      var allItems = [];
+      var loadGeneration = 0;
+
+      function announce(message) {
+        statusRegion.textContent = '';
+        window.setTimeout(function () {
+          statusRegion.textContent = message;
+        }, 20);
+      }
+
+      function renderLoading() {
+        contentArea.innerHTML =
+          '<div class="skeleton-list" role="status" aria-busy="true" aria-label="Loading tests">' +
+            '<div class="skeleton-card" aria-hidden="true">' +
+              '<div class="skeleton-bar skeleton-title"></div>' +
+              '<div class="skeleton-bar skeleton-sub"></div>' +
+              '<div class="skeleton-btns">' +
+                '<div class="skeleton-bar skeleton-btn"></div>' +
+                '<div class="skeleton-bar skeleton-btn"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderStateCard(title, body, opts) {
+        var box = document.createElement('div');
+        box.className = 'state-card' + (opts && opts.isError ? ' is-error' : '');
+        box.setAttribute('role', opts && opts.isError ? 'alert' : 'status');
+
+        var h = document.createElement('h2');
+        h.className = 'state-title';
+        h.textContent = title;
+        box.appendChild(h);
+
+        var p = document.createElement('p');
+        p.className = 'state-body';
+        p.textContent = body;
+        box.appendChild(p);
+
+        if (opts && opts.retryable) {
+          var retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn-secondary';
+          retryBtn.textContent = 'Try Again';
+          retryBtn.addEventListener('click', function () {
+            loadTests(true);
+          });
+          box.appendChild(retryBtn);
+        }
+
+        contentArea.replaceChildren(box);
+      }
+
+      function fallbackCopyText(text) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        var copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+        return copied;
+      }
+
+      function copyLinkToClipboard(url, title, buttonEl) {
+        var finish = function (ok) {
+          if (buttonEl._copyTimer) {
+            window.clearTimeout(buttonEl._copyTimer);
+          }
+          if (ok) {
+            buttonEl.textContent = 'Copied!';
+            buttonEl.classList.add('is-copied');
+            announce('Copied link for ' + title);
+          } else {
+            buttonEl.textContent = 'Copy Failed';
+            buttonEl.classList.remove('is-copied');
+            announce('Could not copy link automatically');
+          }
+          buttonEl._copyTimer = window.setTimeout(function () {
+            buttonEl.textContent = 'Copy Link';
+            buttonEl.classList.remove('is-copied');
+            buttonEl._copyTimer = null;
+          }, 2000);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(url).then(
+            function () { finish(true); },
+            function () { finish(fallbackCopyText(url)); }
+          );
+        } else {
+          finish(fallbackCopyText(url));
+        }
+      }
+
+      function renderTestList() {
+        var query = (searchInput.value || '').trim().toLowerCase();
+        var visible = allItems.filter(function (item) {
+          if (!query) return true;
+          return (
+            item.title.toLowerCase().indexOf(query) !== -1 ||
+            item.path.toLowerCase().indexOf(query) !== -1
+          );
+        });
+
+        if (allItems.length === 0) {
+          searchWrap.hidden = true;
+          renderStateCard(
+            'No tests uploaded yet',
+            'Upload an HTML test file to this repository and refresh in about a minute.'
+          );
+          return;
+        }
+
+        searchWrap.hidden = allItems.length < FILTER_THRESHOLD;
+
+        if (visible.length === 0) {
+          renderStateCard(
+            'No matching tests',
+            'Try clearing the search box to see all available tests.'
+          );
+          return;
+        }
+
+        var list = document.createElement('ul');
+        list.className = 'test-list';
+        list.setAttribute('role', 'list');
+
+        visible.forEach(function (item) {
+          var li = document.createElement('li');
+          li.className = 'card';
+
+          var meta = document.createElement('div');
+          meta.className = 'test-meta';
+
+          var heading = document.createElement('h2');
+          heading.className = 'test-title';
+          heading.textContent = item.title;
+          item.headingEl = heading;
+          meta.appendChild(heading);
+
+          var sub = document.createElement('p');
+          sub.className = 'test-file';
+          sub.textContent = item.path;
+          meta.appendChild(sub);
+
+          li.appendChild(meta);
+
+          var actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          var openLink = document.createElement('a');
+          openLink.className = 'btn-primary';
+          openLink.href = item.url;
+          openLink.textContent = 'Open Test';
+          actions.appendChild(openLink);
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn-secondary';
+          copyBtn.textContent = 'Copy Link';
+          copyBtn.addEventListener('click', function () {
+            copyLinkToClipboard(item.url, item.title, copyBtn);
+          });
+          actions.appendChild(copyBtn);
+
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
+
+        contentArea.replaceChildren(list);
+      }
+
+      async function fetchTestPaths(forceRefresh) {
+        var fetchMode = forceRefresh ? 'no-store' : 'default';
+        var manifestUrl = new URL('tests.json', siteBaseUrl).href;
+
+        try {
+          var manifestRes = await fetch(manifestUrl, { cache: fetchMode });
+          if (manifestRes.ok) {
+            var rawText = await manifestRes.text();
+            var parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed)) {
+              return normalizeManifestPaths(parsed);
+            }
+          }
+        } catch (err) {
+          // Local static server without Jekyll serves uncompiled Liquid in tests.json;
+          // fall back to the GitHub tree API only in that environment.
+        }
+
+        var cfg = resolveRepoConfig(window.location);
+        var apiUrl =
+          'https://api.github.com/repos/' +
+          encodeURIComponent(cfg.owner) +
+          '/' +
+          encodeURIComponent(cfg.repo) +
+          '/git/trees/' +
+          encodeURIComponent(cfg.branch) +
+          '?recursive=1';
+
+        var apiRes = await fetch(apiUrl, {
+          headers: { Accept: 'application/vnd.github+json' },
+          cache: fetchMode
+        });
+        if (!apiRes.ok) {
+          throw new Error('HTTP ' + apiRes.status);
+        }
+        var data = await apiRes.json();
+        var tree = Array.isArray(data && data.tree) ? data.tree : [];
+        var paths = tree
+          .filter(function (entry) { return entry && entry.type === 'blob'; })
+          .map(function (entry) { return entry.path; });
+        return normalizeManifestPaths(paths);
+      }
+
+      async function enhanceTitles(items, generation) {
+        var slice = items.slice(0, MAX_TITLE_FETCHES);
+        var parser = typeof DOMParser === 'function' ? new DOMParser() : null;
+        if (!parser) return;
+
+        var concurrency = 5;
+        var index = 0;
+
+        async function worker() {
+          while (index < slice.length) {
+            if (generation !== loadGeneration) return;
+            var current = slice[index];
+            index += 1;
+            try {
+              var res = await fetch(current.url);
+              if (!res.ok || generation !== loadGeneration) continue;
+              var html = await res.text();
+              var doc = parser.parseFromString(html, 'text/html');
+              var parsedTitle = doc && doc.title ? doc.title.trim() : '';
+              if (parsedTitle && generation === loadGeneration) {
+                current.title = parsedTitle;
+                if (current.headingEl) {
+                  current.headingEl.textContent = parsedTitle;
+                }
+              }
+            } catch (err) {
+              // Ignore per-file title lookup errors; formatted filename remains shown.
+            }
+          }
+        }
+
+        var workers = [];
+        for (var i = 0; i < Math.min(concurrency, slice.length); i += 1) {
+          workers.push(worker());
+        }
+        await Promise.all(workers);
+      }
+
+      async function loadTests(forceRefresh) {
+        var generation = loadGeneration + 1;
+        loadGeneration = generation;
+        refreshBtn.disabled = true;
+        renderLoading();
+
+        try {
+          var paths = await fetchTestPaths(forceRefresh);
+          if (generation !== loadGeneration) return;
+
+          allItems = paths.map(function (repoPath) {
+            return {
+              path: repoPath,
+              title: formatFilename(repoPath),
+              url: buildTestUrl(repoPath, siteBaseUrl),
+              headingEl: null
+            };
+          });
+
+          renderTestList();
+          if (forceRefresh) {
+            announce('Refreshed test list');
+          }
+          enhanceTitles(allItems, generation);
+        } catch (err) {
+          if (generation !== loadGeneration) return;
+          allItems = [];
+          searchWrap.hidden = true;
+          renderStateCard(
+            'Could not load the test list',
+            'Wait a minute and tap Try Again, or use a direct test link.',
+            { isError: true, retryable: true }
+          );
+        } finally {
+          if (generation === loadGeneration) {
+            refreshBtn.disabled = false;
+          }
+        }
+      }
+
+      refreshBtn.addEventListener('click', function () {
+        loadTests(true);
+      });
+
+      searchInput.addEventListener('input', function () {
+        renderTestList();
+      });
+
+      loadTests(false);
+    })();
+  </script>
+</body>
+</html>
