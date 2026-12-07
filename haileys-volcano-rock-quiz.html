@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Hailey's Volcano &amp; Rock Quiz</title>
   <style>
     /* Design tokens with automatic light/dark adaptation */
@@ -15,6 +16,7 @@
       --border: #d6d3cd;
       --accent: #b45309;
       --accent-hover: #92400e;
+      --accent-fg: #ffffff;
       --accent-soft: #fef3c7;
       --ok-bg: #ecfdf5;
       --ok-border: #047857;
@@ -39,6 +41,7 @@
         --border: #44403c;
         --accent: #f59e0b;
         --accent-hover: #fbbf24;
+        --accent-fg: #1c1917;
         --accent-soft: #3b2d12;
         --ok-bg: #0f2e24;
         --ok-border: #34d399;
@@ -57,7 +60,8 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       max-width: 100%;
@@ -74,6 +78,33 @@
       max-width: 680px;
       margin: 0 auto;
       padding: 16px 14px 36px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
     }
 
     .header {
@@ -93,6 +124,23 @@
       color: var(--text-muted);
     }
 
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     /* Progress and score bar */
     .status-card {
       background: var(--surface);
@@ -109,9 +157,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       margin-bottom: 10px;
+    }
+
+    .status-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .round-pill {
@@ -120,8 +175,23 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-menu-sm {
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
       font-size: 0.85rem;
       font-weight: 700;
+    }
+
+    .btn-menu-sm:hover {
+      border-color: var(--accent);
     }
 
     .progress-track {
@@ -140,13 +210,127 @@
       transition: width 0.25s ease;
     }
 
-    /* Main question or summary card */
+    /* Main card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 16px;
       box-shadow: var(--shadow);
+    }
+
+    .section-heading {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .history-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .history-banner.is-clear {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      min-height: 64px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .toggle-row {
+      margin-bottom: 16px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .reset-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-text-danger {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-text-danger:hover,
+    .btn-text-danger.is-armed {
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
     }
 
     .question-text {
@@ -161,12 +345,6 @@
       margin-bottom: 14px;
     }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
     .btn-hint {
       min-height: 48px;
       padding: 10px 14px;
@@ -178,12 +356,9 @@
       font-weight: 700;
     }
 
-    .btn-hint:focus-visible,
-    .option-btn:focus-visible,
-    .btn-primary:focus-visible,
-    .btn-secondary:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
+    .btn-hint:disabled {
+      opacity: 0.65;
+      cursor: default;
     }
 
     .hint-box {
@@ -193,8 +368,55 @@
       border: 2px solid var(--hint-border);
       background: var(--hint-bg);
       color: var(--hint-text);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-line {
+      margin: 0;
+    }
+
+    .hint-note {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      opacity: 0.9;
+    }
+
+    .think-box,
+    .recall-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .think-prompt {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .recall-answer-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .recall-answer-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .recall-answer-body {
+      margin: 0;
+      font-size: 0.96rem;
     }
 
     .options {
@@ -280,6 +502,12 @@
       color: var(--ok-text);
     }
 
+    .feedback.is-hinted {
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: var(--hint-text);
+    }
+
     .feedback.is-wrong {
       background: var(--bad-bg);
       border-color: var(--bad-border);
@@ -294,6 +522,30 @@
 
     .feedback-body {
       margin: 0;
+    }
+
+    .guess-row {
+      margin-top: 12px;
+    }
+
+    .btn-guess {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ok-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .btn-guess:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-guess:disabled {
+      opacity: 0.85;
+      cursor: default;
     }
 
     .actions {
@@ -316,13 +568,7 @@
     .btn-primary {
       border: 2px solid var(--accent);
       background: var(--accent);
-      color: #ffffff;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .btn-primary {
-        color: #161412;
-      }
+      color: var(--accent-fg);
     }
 
     .btn-primary:hover {
@@ -336,10 +582,23 @@
       color: var(--text);
     }
 
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
     .score-big {
       margin: 0 0 8px;
-      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-size: clamp(1.45rem, 5.5vw, 2rem);
       font-weight: 800;
+    }
+
+    .spaced-tip {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
     }
 
     .missed-list {
@@ -364,23 +623,63 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
   <main class="app">
+    <nav class="top-nav" aria-label="Site navigation">
+      <a class="back-link" href="./">&larr; All Practice Tests</a>
+    </nav>
+
     <header class="header">
       <h1 class="title">Hailey's Volcano &amp; Rock Quiz</h1>
       <p class="subtitle">Earth's Features &amp; Processes &bull; Lesson 2 Vocabulary (20 Questions)</p>
     </header>
 
-    <!-- Progress bar and live score -->
-    <section class="status-card" aria-label="Quiz progress">
+    <!-- Start / setup view -->
+    <section id="start-card" class="card" aria-label="Practice setup">
+      <div id="history-banner" class="history-banner hidden"></div>
+
+      <h2 class="section-heading">Choose how to practice</h2>
+      <div class="mode-grid" role="group" aria-label="Study mode">
+        <button id="mode-mc-btn" type="button" class="mode-btn" aria-pressed="true">
+          <span class="mode-title">Multiple Choice</span>
+          <span class="mode-desc">Best for Day 1 learning</span>
+        </button>
+        <button id="mode-recall-btn" type="button" class="mode-btn" aria-pressed="false">
+          <span class="mode-title">Recall Check</span>
+          <span class="mode-desc">Best for Days 2&ndash;3 memory check</span>
+        </button>
+      </div>
+
+      <div id="think-first-row" class="toggle-row">
+        <label class="toggle-label" for="think-first-toggle">
+          <input id="think-first-toggle" class="toggle-checkbox" type="checkbox" checked>
+          <span>Think first before showing choices (stronger memory)</span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="start-smart-btn" type="button" class="btn-primary hidden"></button>
+        <button id="start-full-btn" type="button" class="btn-primary">Start Practice (All 20)</button>
+      </div>
+
+      <div class="reset-row">
+        <button id="reset-progress-btn" type="button" class="btn-text-danger hidden">Reset saved progress</button>
+      </div>
+    </section>
+
+    <!-- Progress bar and live score (shown during active round) -->
+    <section id="status-card" class="status-card hidden" aria-label="Quiz progress">
       <div class="status-row">
-        <span id="progress-text">Question 1 of 20</span>
-        <span id="round-pill" class="round-pill">All 20</span>
-        <span id="score-text">Score: 0</span>
+        <span id="progress-text">Solo mastered: 0 of 20</span>
+        <div class="status-right">
+          <span id="round-pill" class="round-pill">Think First &bull; MC</span>
+          <span id="remaining-text">Left: 20</span>
+          <button id="menu-btn" type="button" class="btn-menu-sm">Menu</button>
+        </div>
       </div>
       <div class="progress-track" aria-hidden="true">
         <div id="progress-fill" class="progress-fill"></div>
@@ -388,21 +687,51 @@
     </section>
 
     <!-- Active question view -->
-    <section id="quiz-card" class="card" aria-live="polite">
+    <section id="quiz-card" class="card hidden" aria-live="polite">
       <h2 id="question-text" class="question-text"></h2>
 
       <div class="hint-row">
         <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
-          Show Hint
+          Hint 1 (Gentle Nudge)
         </button>
-        <div id="hint-box" class="hint-box hidden"></div>
+        <div id="hint-box" class="hint-box hidden">
+          <p id="hint-line-1" class="hint-line hidden"></p>
+          <p id="hint-line-2" class="hint-line hidden"></p>
+          <p class="hint-note">Using a hint is totally fine &mdash; we'll bring this question back later so you can try it solo.</p>
+        </div>
       </div>
 
-      <div id="options-list" class="options" role="group" aria-label="Answer choices"></div>
+      <!-- Stepwise MCQ prompt -->
+      <div id="think-box" class="think-box hidden">
+        <p class="think-prompt">Try recalling the answer in your head first, then tap below to check the choices.</p>
+        <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
+      </div>
 
+      <!-- Multiple choice options -->
+      <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
+
+      <!-- Recall check panel -->
+      <div id="recall-box" class="recall-box hidden">
+        <button id="reveal-answer-btn" type="button" class="btn-primary">Reveal Answer</button>
+        <div id="recall-answer-wrap" class="hidden">
+          <div class="recall-answer-card">
+            <p id="recall-answer-title" class="recall-answer-title"></p>
+            <p id="recall-answer-body" class="recall-answer-body"></p>
+          </div>
+          <div class="actions">
+            <button id="recall-knew-btn" type="button" class="btn-primary">I knew it!</button>
+            <button id="recall-again-btn" type="button" class="btn-secondary">Practice again</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explanatory feedback -->
       <div id="feedback-box" class="feedback hidden">
         <p id="feedback-title" class="feedback-title"></p>
         <p id="feedback-body" class="feedback-body"></p>
+        <div id="guess-row" class="guess-row hidden">
+          <button id="guess-btn" type="button" class="btn-guess">I guessed &mdash; practice this again</button>
+        </div>
       </div>
 
       <div class="actions">
@@ -415,13 +744,18 @@
       <p id="summary-score" class="score-big"></p>
       <p id="summary-message"></p>
 
+      <div class="spaced-tip">
+        <strong>Spaced practice tip:</strong> Come back in 1&ndash;2 days for a quick Smart Review, or try <strong>Recall Check</strong> mode to test yourself without seeing choices.
+      </div>
+
       <div class="actions">
-        <button id="retry-missed-btn" type="button" class="btn-primary">Retry Missed Only</button>
-        <button id="restart-all-btn" type="button" class="btn-secondary">Restart All 20</button>
+        <button id="retry-missed-btn" type="button" class="btn-primary hidden">Retry Tricky Items</button>
+        <button id="try-recall-btn" type="button" class="btn-primary hidden">Try Recall Check Mode</button>
+        <button id="back-menu-btn" type="button" class="btn-secondary">Back to Start</button>
       </div>
 
       <div id="missed-section" class="hidden">
-        <h3>Terms to review</h3>
+        <h3>Terms to keep practicing</h3>
         <ul id="missed-list" class="missed-list"></ul>
       </div>
     </section>
@@ -431,7 +765,13 @@
     (function () {
       "use strict";
 
-      // Complete bank of 20 questions (2 per vocabulary term).
+      var QUIZ_ID = "haileys-volcano-rock-quiz.html";
+      var STORAGE_KEY = "practice-tests:v1:" + QUIZ_ID;
+      var LETTERS = ["A", "B", "C", "D"];
+      var REQUEUE_SPACING = 3;
+      var MAX_ROUND_RETRIES = 2;
+
+      // Complete bank of 20 questions (2 per vocabulary term) with 2-step scaffolded hints.
       var QUESTION_BANK = [
         {
           id: 1,
@@ -439,7 +779,10 @@
           stem: "A volcano has thick lava that moves slowly and traps pressure until it blasts outward. Which term fits it best?",
           options: ["Cone volcano", "Shield volcano", "Basalt", "Model"],
           answer: "Cone volcano",
-          hint: "Picture a steep volcano where sticky lava holds gas in until it pops.",
+          hints: [
+            "Picture a steep volcano where sticky lava holds gas in until it pops.",
+            "Between the two volcano types, shield volcanoes have runny lava — this is the other kind with thick, slow lava."
+          ],
           rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. A shield volcano has thin, fast lava, basalt is a cooled rock, and a model is a pretend copy."
         },
         {
@@ -448,7 +791,10 @@
           stem: "Runny lava races downhill from a volcano without a big explosion. What kind of volcano is this?",
           options: ["Shield volcano", "Cone volcano", "Felsite", "Experiment"],
           answer: "Shield volcano",
-          hint: "Think of fast, thin lava spreading wide instead of blowing up.",
+          hints: [
+            "Think of fast, thin lava spreading wide instead of blowing up.",
+            "Between the two volcano types, cone volcanoes explode from thick lava — this is the gentler, runny-lava kind."
+          ],
           rationale: "A shield volcano has fast-flowing, thin lava that does not usually erupt with an explosion. Cone volcanoes trap pressure with thick lava, while felsite is cooled rock."
         },
         {
@@ -457,7 +803,10 @@
           stem: "Hailey spots a pale gray rock that formed after thick, slow-moving lava cooled. Which word matches it?",
           options: ["Felsite", "Basalt", "Lava", "Cone volcano"],
           answer: "Felsite",
-          hint: "Match two clues together: light color + slow, thick lava.",
+          hints: [
+            "Match two clues together: light color + slow, thick lava.",
+            "It's a cooled volcanic rock, not liquid lava — and unlike dark basalt, this rock is light-colored."
+          ],
           rationale: "Felsite forms when thick, slow-moving lava cools and is usually light in color. Basalt is usually very dark, lava is still liquid, and a cone volcano is the landform."
         },
         {
@@ -466,7 +815,10 @@
           stem: "Thin, fast-moving lava cools into a very dark stone along the ground. What is this rock called?",
           options: ["Basalt", "Felsite", "Lava", "Shield volcano"],
           answer: "Basalt",
-          hint: "Pair fast, runny lava with a very dark cooled stone.",
+          hints: [
+            "Pair fast, runny lava with a very dark cooled stone.",
+            "It's a solid cooled rock, not liquid lava — and unlike pale felsite, this stone is very dark."
+          ],
           rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark in color. Felsite is light-colored from thick lava, and a shield volcano is the volcano itself, not the rock."
         },
         {
@@ -475,7 +827,10 @@
           stem: "A real volcano is too huge and dangerous for class, so Hailey builds a foam version. What did she make?",
           options: ["Model", "Experiment", "Volcano", "Rock"],
           answer: "Model",
-          hint: "Focus on the stand-in object itself, not the test you run with it.",
+          hints: [
+            "Focus on the stand-in object itself, not the test you run with it.",
+            "Scientists build one of these when the real object is too huge, tiny, or complicated to bring into class."
+          ],
           rationale: "A model is a pretend version of something scientists use when the real thing is too big, small, or complicated. An experiment is the test, not the foam build."
         },
         {
@@ -484,7 +839,10 @@
           stem: "Hailey compares thick soap and thin soap to answer why bubbles get trapped. What is she doing?",
           options: ["Experiment", "Model", "Erupt", "Basalt"],
           answer: "Experiment",
-          hint: "Look for the action of testing an idea to learn something new.",
+          hints: [
+            "Look for the action of testing an idea to learn something new.",
+            "The foam or soap is the stand-in object, while comparing them to answer a question is this kind of test."
+          ],
           rationale: "An experiment is a test used to discover new information about a question. The soap is a stand-in, whereas comparing them to answer a question is the test."
         },
         {
@@ -493,7 +851,10 @@
           stem: "Glowing melted stone pours down a mountainside right after a blast. Which word names that material?",
           options: ["Lava", "Rock", "Felsite", "Erupt"],
           answer: "Lava",
-          hint: "Notice that it is still melted and flowing, not hardened yet.",
+          hints: [
+            "Notice that it is still melted and flowing, not hardened yet.",
+            "Think of molten liquid rock pouring out of a volcano before it cools into solid stone."
+          ],
           rationale: "Lava is liquid rock that flows or explodes from a volcano. Rock and felsite are solid, and erupt names the event instead of the melted material."
         },
         {
@@ -502,7 +863,10 @@
           stem: "Workers dig up a hard, natural material buried beneath a playground. Which vocabulary word fits best?",
           options: ["Rock", "Lava", "Model", "Volcano"],
           answer: "Rock",
-          hint: "Look for a general word for solid earth material above or below ground.",
+          hints: [
+            "Look for a general word for solid earth material above or below ground.",
+            "It isn't melted liquid or a specific cooled lava shade — it's the general solid natural material of Earth."
+          ],
           rationale: "Rock is a solid natural material found on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is a high landform with an opening."
         },
         {
@@ -511,7 +875,10 @@
           stem: "Which word describes the moment lava suddenly shoots out of a volcano?",
           options: ["Erupt", "Volcano", "Lava", "Experiment"],
           answer: "Erupt",
-          hint: "Pick the action word for what happens, not the mountain or melted stone.",
+          hints: [
+            "Pick the action word for what happens, not the mountain or melted stone.",
+            "It's a verb meaning lava shoots or comes out quickly from inside a volcano."
+          ],
           rationale: "Erupt means when lava quickly comes out of a volcano. Volcano names the landform and lava names the liquid rock, so neither describes the sudden action."
         },
         {
@@ -520,7 +887,10 @@
           stem: "Hikers climb a high area of land with an opening at the top where lava can escape. What is it?",
           options: ["Volcano", "Erupt", "Rock", "Basalt"],
           answer: "Volcano",
-          hint: "You are naming the whole landform, not the material or action.",
+          hints: [
+            "You are naming the whole landform, not the material or action.",
+            "Look for the high landform that has an opening at the top where melted material can come out."
+          ],
           rationale: "A volcano is a high area of land with an opening where lava flows or explodes out from. Erupt is the action, and rock or basalt is solid material."
         },
         {
@@ -534,7 +904,10 @@
             "A pretend copy used when the real thing is too big"
           ],
           answer: "Slow-flowing, thick lava that usually explodes",
-          hint: "Ask how the lava moves first, then whether it explodes.",
+          hints: [
+            "Ask how the lava moves first, then whether it explodes.",
+            "Thick, slow-moving lava traps pressure inside — pair 'thick' with 'explodes' and rule out rock or stand-in descriptions."
+          ],
           rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. Fast, thin lava belongs to a shield volcano, and light cooled rock is felsite."
         },
         {
@@ -548,7 +921,10 @@
             "It is only a classroom stand-in"
           ],
           answer: "Its lava is thin and fast-flowing",
-          hint: "Compare how easily runny liquid moves versus sticky liquid.",
+          hints: [
+            "Compare how easily runny liquid moves versus sticky liquid.",
+            "Pressure doesn't build up easily when melted material can race right out — look for the runny, fast-moving flow."
+          ],
           rationale: "A shield volcano has fast-flowing, thin lava, so it does not usually erupt with an explosion. Thick, slow lava fits a cone volcano instead."
         },
         {
@@ -562,7 +938,10 @@
             "A high landform with an opening at the top"
           ],
           answer: "Light color, formed from thick, slow-moving lava",
-          hint: "Check both shade and lava speed—don't swap it with basalt.",
+          hints: [
+            "Check both shade and lava speed—don't swap it with basalt.",
+            "Slow, thick lava cools into a pale rock — rule out liquid lava, landforms, and very dark stone."
+          ],
           rationale: "Felsite is usually light in color and forms when thick, slow-moving lava cools. Very dark rock from thin, fast-moving lava is basalt."
         },
         {
@@ -576,7 +955,10 @@
             "It is the moment lava shoots out quickly"
           ],
           answer: "It is usually very dark and forms from thin, fast-moving lava",
-          hint: "Remember basalt is already cooled solid stone, not melted flow.",
+          hints: [
+            "Remember basalt is already cooled solid stone, not melted flow.",
+            "Pair thin, fast-moving lava cooling with a very dark color — the opposite of pale, thick-lava rock."
+          ],
           rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark. Felsite is light from thick lava, lava is still liquid, and erupt is the action."
         },
         {
@@ -590,7 +972,10 @@
             "It is a natural solid dug from underground"
           ],
           answer: "It is a pretend version standing in for something too big",
-          hint: "Separate the stand-in thing from the test you might run with it.",
+          hints: [
+            "Separate the stand-in thing from the test you might run with it.",
+            "Focus on why the small clay copy exists: the real volcano is too big and complicated to use directly."
+          ],
           rationale: "A model is a pretend version used when the real thing is too big, small, or complicated. A test to discover new information is an experiment."
         },
         {
@@ -604,7 +989,10 @@
             "Pointing to the opening at the top of a high landform"
           ],
           answer: "Running a test to discover new information about a question",
-          hint: "Look for finding out an answer by testing, not just building a copy.",
+          hints: [
+            "Look for finding out an answer by testing, not just building a copy.",
+            "Compare what you do to discover new information versus what you build to stand in for a giant mountain."
+          ],
           rationale: "An experiment is a test used to discover new information about a question. Building a pretend copy is a model, even if you later use it in a test."
         },
         {
@@ -618,7 +1006,10 @@
             "Lava is a test, while rock is a pretend copy"
           ],
           answer: "Lava is liquid rock from a volcano, while rock is solid",
-          hint: "Compare melted versus hardened—not light versus dark.",
+          hints: [
+            "Compare melted versus hardened—not light versus dark.",
+            "One is still liquid flowing from a volcano, and the other is solid natural earth material."
+          ],
           rationale: "Lava is liquid rock that flows or explodes from a volcano, while rock is a solid natural material. Color separates felsite and basalt, not lava and rock."
         },
         {
@@ -632,7 +1023,10 @@
             "High landform; has an opening at the top"
           ],
           answer: "Solid natural material; found on and under Earth's surface",
-          hint: "Check both where it can be found—above ground counts too.",
+          hints: [
+            "Check both where it can be found—above ground counts too.",
+            "Think solid and natural — and remember you can find it both on Earth's surface and buried underneath."
+          ],
           rationale: "Rock is a solid natural material found both on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is the high landform."
         },
         {
@@ -646,7 +1040,10 @@
             "A light stone made when thick lava cools"
           ],
           answer: "When lava quickly comes out of a volcano",
-          hint: "One names the place; the other names what happens there.",
+          hints: [
+            "One names the place; the other names what happens there.",
+            "Look for the choice describing the fast event of lava coming out, not the landform or cooled rocks."
+          ],
           rationale: "Erupt means when lava quickly comes out of a volcano. A volcano is the high area of land, while basalt and felsite are cooled rocks."
         },
         {
@@ -660,55 +1057,22 @@
             "Thick, slow lava cooling into a light stone"
           ],
           answer: "A high area of land with an opening for lava",
-          hint: "Look for the land feature that holds the opening.",
+          hints: [
+            "Look for the land feature that holds the opening.",
+            "Rule out the liquid material, the sudden action, and the cooled rock — pick the high area of land."
+          ],
           rationale: "A volcano is a high area of land with an opening where lava flows or explodes out from. The other choices describe lava, erupting, or felsite."
         }
       ];
 
-      // In-memory state only (no web storage, cookies, or clipboard).
-      var state = {
-        deck: [],
-        index: 0,
-        score: 0,
-        missed: [],
-        isRetryRound: false,
-        answered: false,
-        currentOptions: []
-      };
-
-      var LETTERS = ["A", "B", "C", "D"];
-
-      var el = {
-        progressText: document.getElementById("progress-text"),
-        roundPill: document.getElementById("round-pill"),
-        scoreText: document.getElementById("score-text"),
-        progressFill: document.getElementById("progress-fill"),
-        quizCard: document.getElementById("quiz-card"),
-        questionText: document.getElementById("question-text"),
-        hintBtn: document.getElementById("hint-btn"),
-        hintBox: document.getElementById("hint-box"),
-        optionsList: document.getElementById("options-list"),
-        feedbackBox: document.getElementById("feedback-box"),
-        feedbackTitle: document.getElementById("feedback-title"),
-        feedbackBody: document.getElementById("feedback-body"),
-        nextBtn: document.getElementById("next-btn"),
-        summaryCard: document.getElementById("summary-card"),
-        summaryScore: document.getElementById("summary-score"),
-        summaryMessage: document.getElementById("summary-message"),
-        retryMissedBtn: document.getElementById("retry-missed-btn"),
-        restartAllBtn: document.getElementById("restart-all-btn"),
-        missedSection: document.getElementById("missed-section"),
-        missedList: document.getElementById("missed-list")
-      };
-
-      // Fisher-Yates shuffle returning a new array.
-      function shuffle(items) {
+      function shuffle(items, rng) {
+        var rand = typeof rng === "function" ? rng : Math.random;
         var copy = items.slice();
         var i;
         var j;
         var temp;
         for (i = copy.length - 1; i > 0; i -= 1) {
-          j = Math.floor(Math.random() * (i + 1));
+          j = Math.floor(rand() * (i + 1));
           temp = copy[i];
           copy[i] = copy[j];
           copy[j] = temp;
@@ -716,52 +1080,362 @@
         return copy;
       }
 
-      function startRound(questions, isRetryRound) {
-        state.deck = questions.slice();
-        state.index = 0;
-        state.score = 0;
-        state.missed = [];
-        state.isRetryRound = Boolean(isRetryRound);
-        state.answered = false;
+      // Shuffles questions and separates identical-term pairs so they don't appear back-to-back.
+      function shuffleInterleaved(questions, rng) {
+        var copy = shuffle(questions, rng);
+        var pass;
+        var i;
+        var j;
+        var swapped;
+        var candidateOk;
+        var tmp;
 
+        for (pass = 0; pass < 3; pass += 1) {
+          swapped = false;
+          for (i = 1; i < copy.length; i += 1) {
+            if (copy[i].term !== copy[i - 1].term) continue;
+            for (j = 0; j < copy.length; j += 1) {
+              if (j === i || j === i - 1) continue;
+              if (copy[j].term === copy[i].term) continue;
+              candidateOk =
+                (j === 0 || copy[j - 1].term !== copy[i].term) &&
+                (j === copy.length - 1 || copy[j + 1].term !== copy[i].term) &&
+                (i + 1 >= copy.length || copy[i + 1].term !== copy[j].term);
+              if (candidateOk) {
+                tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+                swapped = true;
+                break;
+              }
+            }
+          }
+          if (!swapped) break;
+        }
+        return copy;
+      }
+
+      function requeueItem(queue, currentIndex, item, spacing) {
+        var gap = typeof spacing === "number" ? spacing : REQUEUE_SPACING;
+        var copy = queue.slice();
+        var insertAt = Math.min(copy.length, currentIndex + 1 + gap);
+        copy.splice(insertAt, 0, item);
+        return copy;
+      }
+
+      function createEmptyProgress(totalQuestions) {
+        return {
+          v: 1,
+          lastPracticedAt: null,
+          sessionsCompleted: 0,
+          totalQuestions: totalQuestions,
+          items: {}
+        };
+      }
+
+      function recordOutcome(progress, item, outcome, nowMs) {
+        var next = progress && typeof progress === "object"
+          ? progress
+          : createEmptyProgress(QUESTION_BANK.length);
+        var key = String(item.id);
+        var existing;
+
+        next.v = 1;
+        next.totalQuestions = next.totalQuestions || QUESTION_BANK.length;
+        if (!next.items || typeof next.items !== "object") {
+          next.items = {};
+        }
+
+        existing = next.items[key] || {
+          term: item.term,
+          masteredCount: 0,
+          needsReview: false,
+          lastOutcome: null,
+          lastSeenAt: null
+        };
+
+        existing.term = item.term;
+        existing.lastOutcome = outcome;
+        existing.lastSeenAt = nowMs;
+        if (outcome === "solo") {
+          existing.masteredCount = (existing.masteredCount || 0) + 1;
+          existing.needsReview = false;
+        } else {
+          existing.needsReview = true;
+        }
+
+        next.items[key] = existing;
+        next.lastPracticedAt = nowMs;
+        return next;
+      }
+
+      function getTrickyQuestionIds(progress, bank) {
+        var itemsMap = progress && progress.items ? progress.items : {};
+        var ids = [];
+        var i;
+        var entry;
+        for (i = 0; i < bank.length; i += 1) {
+          entry = itemsMap[String(bank[i].id)];
+          if (entry && entry.needsReview === true) {
+            ids.push(bank[i].id);
+          }
+        }
+        return ids;
+      }
+
+      function formatLastPracticed(lastPracticedAt, nowMs) {
+        var hours;
+        var days;
+        if (typeof lastPracticedAt !== "number" || !isFinite(lastPracticedAt)) {
+          return "";
+        }
+        hours = Math.max(0, (nowMs - lastPracticedAt) / 3600000);
+        if (hours < 20) return "Practiced today";
+        if (hours < 44) return "Practiced yesterday";
+        days = Math.round(hours / 24);
+        return "Practiced " + days + " days ago";
+      }
+
+      if (typeof window === "undefined" || typeof document === "undefined") {
+        if (typeof module !== "undefined" && module.exports) {
+          module.exports = {
+            QUIZ_ID: QUIZ_ID,
+            STORAGE_KEY: STORAGE_KEY,
+            QUESTION_BANK: QUESTION_BANK,
+            shuffleInterleaved: shuffleInterleaved,
+            requeueItem: requeueItem,
+            createEmptyProgress: createEmptyProgress,
+            recordOutcome: recordOutcome,
+            getTrickyQuestionIds: getTrickyQuestionIds,
+            formatLastPracticed: formatLastPracticed
+          };
+        }
+        return;
+      }
+
+      function loadProgress() {
+        var raw;
+        var parsed;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyProgress(QUESTION_BANK.length);
+          parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.items) {
+            return createEmptyProgress(QUESTION_BANK.length);
+          }
+          parsed.v = 1;
+          parsed.totalQuestions = QUESTION_BANK.length;
+          return parsed;
+        } catch (err) {
+          return createEmptyProgress(QUESTION_BANK.length);
+        }
+      }
+
+      function saveProgress(progress) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (err) {
+          // Ignore storage errors (private mode or storage disabled).
+        }
+      }
+
+      function clearSavedProgress() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage errors.
+        }
+      }
+
+      var state = {
+        mode: "mc",
+        thinkFirst: true,
+        isSmartReview: false,
+        queue: [],
+        index: 0,
+        uniqueTotal: 0,
+        soloIds: new Set(),
+        resolvedIds: new Set(),
+        stillTrickyMap: {},
+        retryCounts: {},
+        answered: false,
+        hintLevel: 0,
+        currentOptions: [],
+        lastAttemptItem: null,
+        lastAttemptQueued: false,
+        progress: loadProgress(),
+        resetArmed: false
+      };
+
+      var el = {
+        startCard: document.getElementById("start-card"),
+        historyBanner: document.getElementById("history-banner"),
+        modeMcBtn: document.getElementById("mode-mc-btn"),
+        modeRecallBtn: document.getElementById("mode-recall-btn"),
+        thinkFirstRow: document.getElementById("think-first-row"),
+        thinkFirstToggle: document.getElementById("think-first-toggle"),
+        startSmartBtn: document.getElementById("start-smart-btn"),
+        startFullBtn: document.getElementById("start-full-btn"),
+        resetProgressBtn: document.getElementById("reset-progress-btn"),
+
+        statusCard: document.getElementById("status-card"),
+        progressText: document.getElementById("progress-text"),
+        roundPill: document.getElementById("round-pill"),
+        remainingText: document.getElementById("remaining-text"),
+        menuBtn: document.getElementById("menu-btn"),
+        progressFill: document.getElementById("progress-fill"),
+
+        quizCard: document.getElementById("quiz-card"),
+        questionText: document.getElementById("question-text"),
+        hintBtn: document.getElementById("hint-btn"),
+        hintBox: document.getElementById("hint-box"),
+        hintLine1: document.getElementById("hint-line-1"),
+        hintLine2: document.getElementById("hint-line-2"),
+        thinkBox: document.getElementById("think-box"),
+        revealChoicesBtn: document.getElementById("reveal-choices-btn"),
+        optionsList: document.getElementById("options-list"),
+        recallBox: document.getElementById("recall-box"),
+        revealAnswerBtn: document.getElementById("reveal-answer-btn"),
+        recallAnswerWrap: document.getElementById("recall-answer-wrap"),
+        recallAnswerTitle: document.getElementById("recall-answer-title"),
+        recallAnswerBody: document.getElementById("recall-answer-body"),
+        recallKnewBtn: document.getElementById("recall-knew-btn"),
+        recallAgainBtn: document.getElementById("recall-again-btn"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackBody: document.getElementById("feedback-body"),
+        guessRow: document.getElementById("guess-row"),
+        guessBtn: document.getElementById("guess-btn"),
+        nextBtn: document.getElementById("next-btn"),
+
+        summaryCard: document.getElementById("summary-card"),
+        summaryScore: document.getElementById("summary-score"),
+        summaryMessage: document.getElementById("summary-message"),
+        retryMissedBtn: document.getElementById("retry-missed-btn"),
+        tryRecallBtn: document.getElementById("try-recall-btn"),
+        backMenuBtn: document.getElementById("back-menu-btn"),
+        missedSection: document.getElementById("missed-section"),
+        missedList: document.getElementById("missed-list")
+      };
+
+      function renderStartScreen() {
+        var nowMs = Date.now();
+        var trickyIds = getTrickyQuestionIds(state.progress, QUESTION_BANK);
+        var when = formatLastPracticed(state.progress.lastPracticedAt, nowMs);
+
+        state.resetArmed = false;
+        el.resetProgressBtn.classList.remove("is-armed");
+        el.resetProgressBtn.textContent = "Reset saved progress";
+
+        el.startCard.classList.remove("hidden");
+        el.statusCard.classList.add("hidden");
+        el.quizCard.classList.add("hidden");
         el.summaryCard.classList.add("hidden");
+
+        el.modeMcBtn.setAttribute("aria-pressed", state.mode === "mc" ? "true" : "false");
+        el.modeRecallBtn.setAttribute("aria-pressed", state.mode === "recall" ? "true" : "false");
+        el.thinkFirstRow.classList.toggle("hidden", state.mode !== "mc");
+
+        if (when) {
+          el.historyBanner.classList.remove("hidden", "is-clear");
+          if (trickyIds.length > 0) {
+            el.historyBanner.textContent =
+              when + " \u00b7 " + trickyIds.length + " tricky " +
+              (trickyIds.length === 1 ? "question" : "questions") + " ready for review";
+          } else {
+            el.historyBanner.classList.add("is-clear");
+            el.historyBanner.textContent = when + " \u00b7 All 20 questions mastered solo!";
+          }
+          el.resetProgressBtn.classList.remove("hidden");
+        } else {
+          el.historyBanner.classList.add("hidden");
+          el.resetProgressBtn.classList.add("hidden");
+        }
+
+        if (trickyIds.length > 0) {
+          el.startSmartBtn.classList.remove("hidden");
+          el.startSmartBtn.textContent = "Quick Smart Review (" + trickyIds.length + " tricky)";
+          el.startFullBtn.className = "btn-secondary";
+          el.startFullBtn.textContent = "Full Quiz (All 20)";
+        } else {
+          el.startSmartBtn.classList.add("hidden");
+          el.startFullBtn.className = "btn-primary";
+          el.startFullBtn.textContent = "Start Practice (All 20)";
+        }
+      }
+
+      function getModePillLabel() {
+        if (state.isSmartReview) return "Smart Review";
+        if (state.mode === "recall") return "Recall Check";
+        return state.thinkFirst ? "Think First \u2022 MC" : "Multiple Choice";
+      }
+
+      function startRound(questions, isSmartReview) {
+        state.isSmartReview = Boolean(isSmartReview);
+        state.queue = shuffleInterleaved(questions);
+        state.index = 0;
+        state.uniqueTotal = questions.length;
+        state.soloIds = new Set();
+        state.resolvedIds = new Set();
+        state.stillTrickyMap = {};
+        state.retryCounts = {};
+        state.answered = false;
+        state.hintLevel = 0;
+
+        el.startCard.classList.add("hidden");
+        el.summaryCard.classList.add("hidden");
+        el.statusCard.classList.remove("hidden");
         el.quizCard.classList.remove("hidden");
+
         renderQuestion();
       }
 
-      function updateStatus(completedCount) {
-        var total = state.deck.length;
-        var shownNumber = Math.min(state.index + 1, total);
-        var pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      function updateStatus() {
+        var remaining = Math.max(0, state.queue.length - state.index - (state.answered ? 1 : 0));
+        var pct = state.uniqueTotal > 0
+          ? Math.round((state.resolvedIds.size / state.uniqueTotal) * 100)
+          : 0;
 
-        el.progressText.textContent = "Question " + shownNumber + " of " + total;
-        el.roundPill.textContent = state.isRetryRound ? "Missed Retry" : "All 20";
-        el.scoreText.textContent = "Score: " + state.score;
+        el.progressText.textContent = "Solo mastered: " + state.soloIds.size + " of " + state.uniqueTotal;
+        el.roundPill.textContent = getModePillLabel();
+        el.remainingText.textContent = "Left: " + remaining;
         el.progressFill.style.width = pct + "%";
       }
 
       function renderQuestion() {
-        var item = state.deck[state.index];
+        var item = state.queue[state.index];
         var i;
 
         state.answered = false;
+        state.hintLevel = 0;
+        state.lastAttemptItem = item;
+        state.lastAttemptQueued = false;
         state.currentOptions = shuffle(item.options);
 
-        updateStatus(state.index);
+        updateStatus();
 
         el.questionText.textContent = item.stem;
-        el.hintBox.textContent = item.hint;
-        el.hintBox.classList.add("hidden");
-        el.hintBtn.textContent = "Show Hint";
+
+        // Reset 2-step hints
+        el.hintBtn.disabled = false;
+        el.hintBtn.textContent = "Hint 1 (Gentle Nudge)";
         el.hintBtn.setAttribute("aria-expanded", "false");
+        el.hintBox.classList.add("hidden");
+        el.hintLine1.classList.add("hidden");
+        el.hintLine2.classList.add("hidden");
+        el.hintLine1.textContent = "Hint 1: " + item.hints[0];
+        el.hintLine2.textContent = "Hint 2: " + item.hints[1];
 
+        // Reset feedback and next button
         el.feedbackBox.classList.add("hidden");
-        el.feedbackBox.classList.remove("is-correct", "is-wrong");
+        el.feedbackBox.classList.remove("is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+        el.guessBtn.disabled = false;
+        el.guessBtn.textContent = "I guessed \u2014 practice this again";
         el.nextBtn.classList.add("hidden");
-        el.nextBtn.textContent = state.index === state.deck.length - 1 ? "See Results" : "Next Question";
 
+        // Render multiple choice buttons
         el.optionsList.textContent = "";
-
         for (i = 0; i < state.currentOptions.length; i += 1) {
           (function (choiceText, letter) {
             var btn = document.createElement("button");
@@ -780,42 +1454,93 @@
             btn.appendChild(badge);
             btn.appendChild(label);
             btn.addEventListener("click", function () {
-              handleAnswer(choiceText);
+              handleMcAnswer(choiceText);
             });
 
             el.optionsList.appendChild(btn);
           }(state.currentOptions[i], LETTERS[i]));
         }
+
+        // Show mode-specific controls
+        if (state.mode === "recall") {
+          el.thinkBox.classList.add("hidden");
+          el.optionsList.classList.add("hidden");
+          el.recallBox.classList.remove("hidden");
+          el.revealAnswerBtn.classList.remove("hidden");
+          el.recallAnswerWrap.classList.add("hidden");
+          el.recallAnswerTitle.textContent = "Answer: " + item.answer;
+          el.recallAnswerBody.textContent = item.rationale;
+        } else {
+          el.recallBox.classList.add("hidden");
+          if (state.thinkFirst) {
+            el.thinkBox.classList.remove("hidden");
+            el.optionsList.classList.add("hidden");
+          } else {
+            el.thinkBox.classList.add("hidden");
+            el.optionsList.classList.remove("hidden");
+          }
+        }
       }
 
-      function handleAnswer(selectedText) {
+      function applyOutcome(item, outcome) {
+        var retriesUsed = state.retryCounts[item.id] || 0;
+        var requeued = false;
+
+        state.progress = recordOutcome(state.progress, item, outcome, Date.now());
+        saveProgress(state.progress);
+
+        if (outcome === "solo") {
+          state.soloIds.add(item.id);
+          state.resolvedIds.add(item.id);
+          delete state.stillTrickyMap[item.id];
+        } else {
+          state.stillTrickyMap[item.id] = item;
+          if (retriesUsed < MAX_ROUND_RETRIES) {
+            state.retryCounts[item.id] = retriesUsed + 1;
+            state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+            requeued = true;
+          } else {
+            state.resolvedIds.add(item.id);
+          }
+        }
+
+        state.lastAttemptQueued = requeued;
+        return requeued;
+      }
+
+      function setNextButtonLabel() {
+        el.nextBtn.textContent = state.index + 1 >= state.queue.length ? "See Results" : "Next Question";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function handleMcAnswer(selectedText) {
         var item;
         var isCorrect;
+        var outcome;
+        var requeued;
         var buttons;
         var i;
         var btn;
         var choice;
 
-        if (state.answered) {
-          return;
-        }
-
+        if (state.answered) return;
         state.answered = true;
-        item = state.deck[state.index];
-        isCorrect = selectedText === item.answer;
 
+        item = state.queue[state.index];
+        isCorrect = selectedText === item.answer;
         if (isCorrect) {
-          state.score += 1;
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
         } else {
-          state.missed.push(item);
+          outcome = "missed";
         }
+
+        requeued = applyOutcome(item, outcome);
 
         buttons = el.optionsList.querySelectorAll(".option-btn");
         for (i = 0; i < buttons.length; i += 1) {
           btn = buttons[i];
           choice = btn.getAttribute("data-choice");
           btn.disabled = true;
-
           if (choice === item.answer) {
             btn.classList.add("is-correct");
           } else if (choice === selectedText && !isCorrect) {
@@ -823,48 +1548,117 @@
           }
         }
 
-        el.feedbackTitle.textContent = isCorrect
-          ? "Nice job! That's " + item.answer + "."
-          : "Not quite — the right answer is " + item.answer + ".";
-        el.feedbackBody.textContent = item.rationale;
-        el.feedbackBox.classList.remove("hidden", "is-correct", "is-wrong");
-        el.feedbackBox.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
 
-        updateStatus(state.index + 1);
-        el.nextBtn.classList.remove("hidden");
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Nice job! That's " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale;
+          el.feedbackBox.classList.add("is-correct");
+          el.guessRow.classList.remove("hidden");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Nice \u2014 you got " + item.answer + " with a hint!";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions so you can nail it solo."
+            : "");
+          el.feedbackBox.classList.add("is-hinted");
+          el.guessRow.classList.add("hidden");
+        } else {
+          el.feedbackTitle.textContent = "Not quite \u2014 the right answer is " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions for another try."
+            : "");
+          el.feedbackBox.classList.add("is-wrong");
+          el.guessRow.classList.add("hidden");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
+      }
+
+      function handleRecallResponse(knewIt) {
+        var item;
+        var outcome;
+        var requeued;
+
+        if (state.answered) return;
+        state.answered = true;
+
+        item = state.queue[state.index];
+        if (knewIt) {
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
+        } else {
+          outcome = "missed";
+        }
+
+        requeued = applyOutcome(item, outcome);
+        el.recallKnewBtn.disabled = true;
+        el.recallAgainBtn.disabled = true;
+
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Locked in! Marked as mastered solo.";
+          el.feedbackBody.textContent = "Active recall without choices builds strong long-term memory.";
+          el.feedbackBox.classList.add("is-correct");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Good recall with a hint!";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you can try recalling it without a hint."
+            : "Keep this on your review list for next session.";
+          el.feedbackBox.classList.add("is-hinted");
+        } else {
+          el.feedbackTitle.textContent = "No worries \u2014 glad you flagged it!";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you get another fresh try."
+            : "It's saved on your review list for your next short session.";
+          el.feedbackBox.classList.add("is-wrong");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
       }
 
       function renderSummary() {
-        var total = state.deck.length;
-        var missedCount = state.missed.length;
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
         var i;
         var item;
         var li;
         var termSpan;
         var textNode;
 
+        state.progress.sessionsCompleted = (state.progress.sessionsCompleted || 0) + 1;
+        state.progress.lastPracticedAt = Date.now();
+        saveProgress(state.progress);
+
+        el.statusCard.classList.add("hidden");
         el.quizCard.classList.add("hidden");
         el.summaryCard.classList.remove("hidden");
-        el.progressText.textContent = "Finished " + total + " of " + total;
-        el.scoreText.textContent = "Score: " + state.score;
-        el.progressFill.style.width = "100%";
 
-        el.summaryScore.textContent = state.score + " / " + total;
+        el.summaryScore.textContent = state.soloIds.size + " / " + state.uniqueTotal + " mastered solo";
 
-        if (missedCount === 0) {
-          el.summaryMessage.textContent = "Clean sweep, Hailey! You got every question in this round right.";
+        if (trickyItems.length === 0) {
+          el.summaryMessage.textContent =
+            "Clean sweep, Hailey! You answered every question in this round solo without hints.";
           el.retryMissedBtn.classList.add("hidden");
           el.missedSection.classList.add("hidden");
+          el.tryRecallBtn.classList.toggle("hidden", state.mode === "recall");
         } else {
-          el.summaryMessage.textContent = "Solid work! Missed " + missedCount + " — retry just those with fresh option order.";
+          el.summaryMessage.textContent =
+            "Solid practice! " + trickyItems.length +
+            (trickyItems.length === 1 ? " item still needs" : " items still need") +
+            " another solo try (saved for your next Quick Smart Review too).";
           el.retryMissedBtn.classList.remove("hidden");
-          el.retryMissedBtn.textContent = "Retry Missed Only (" + missedCount + ")";
+          el.retryMissedBtn.textContent = "Retry Tricky Items (" + trickyItems.length + ")";
+          el.tryRecallBtn.classList.add("hidden");
           el.missedSection.classList.remove("hidden");
         }
 
         el.missedList.textContent = "";
-        for (i = 0; i < state.missed.length; i += 1) {
-          item = state.missed[i];
+        for (i = 0; i < trickyItems.length; i += 1) {
+          item = trickyItems[i];
           li = document.createElement("li");
           li.className = "missed-item";
 
@@ -880,21 +1674,132 @@
         }
       }
 
-      el.hintBtn.addEventListener("click", function () {
-        var isHidden = el.hintBox.classList.contains("hidden");
-        if (isHidden) {
-          el.hintBox.classList.remove("hidden");
-          el.hintBtn.textContent = "Hide Hint";
-          el.hintBtn.setAttribute("aria-expanded", "true");
-        } else {
-          el.hintBox.classList.add("hidden");
-          el.hintBtn.textContent = "Show Hint";
-          el.hintBtn.setAttribute("aria-expanded", "false");
+      // Event listeners
+      el.modeMcBtn.addEventListener("click", function () {
+        state.mode = "mc";
+        renderStartScreen();
+      });
+
+      el.modeRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
+        renderStartScreen();
+      });
+
+      el.thinkFirstToggle.addEventListener("change", function () {
+        state.thinkFirst = Boolean(el.thinkFirstToggle.checked);
+      });
+
+      el.startSmartBtn.addEventListener("click", function () {
+        var trickyIds = new Set(getTrickyQuestionIds(state.progress, QUESTION_BANK));
+        var trickyQuestions = QUESTION_BANK.filter(function (q) {
+          return trickyIds.has(q.id);
+        });
+        if (trickyQuestions.length > 0) {
+          startRound(trickyQuestions, true);
         }
       });
 
+      el.startFullBtn.addEventListener("click", function () {
+        startRound(QUESTION_BANK, false);
+      });
+
+      el.resetProgressBtn.addEventListener("click", function () {
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          el.resetProgressBtn.classList.add("is-armed");
+          el.resetProgressBtn.textContent = "Tap again to clear saved progress";
+          return;
+        }
+        clearSavedProgress();
+        state.progress = createEmptyProgress(QUESTION_BANK.length);
+        renderStartScreen();
+      });
+
+      el.menuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      el.hintBtn.addEventListener("click", function () {
+        if (state.hintLevel === 0) {
+          state.hintLevel = 1;
+          el.hintBox.classList.remove("hidden");
+          el.hintLine1.classList.remove("hidden");
+          el.hintBtn.textContent = "Hint 2 (Stronger Clue)";
+          el.hintBtn.setAttribute("aria-expanded", "true");
+        } else if (state.hintLevel === 1) {
+          state.hintLevel = 2;
+          el.hintLine2.classList.remove("hidden");
+          el.hintBtn.textContent = "All hints shown";
+          el.hintBtn.disabled = true;
+        }
+      });
+
+      el.revealChoicesBtn.addEventListener("click", function () {
+        var firstOption;
+        el.thinkBox.classList.add("hidden");
+        el.optionsList.classList.remove("hidden");
+        firstOption = el.optionsList.querySelector(".option-btn");
+        if (firstOption) {
+          firstOption.focus();
+        }
+      });
+
+      el.revealAnswerBtn.addEventListener("click", function () {
+        el.revealAnswerBtn.classList.add("hidden");
+        el.recallAnswerWrap.classList.remove("hidden");
+        el.recallKnewBtn.disabled = false;
+        el.recallAgainBtn.disabled = false;
+      });
+
+      el.recallKnewBtn.addEventListener("click", function () {
+        handleRecallResponse(true);
+      });
+
+      el.recallAgainBtn.addEventListener("click", function () {
+        handleRecallResponse(false);
+      });
+
+      el.guessBtn.addEventListener("click", function () {
+        var item = state.lastAttemptItem;
+        var entry;
+        var retriesUsed;
+        if (!item) return;
+
+        state.soloIds.delete(item.id);
+        state.resolvedIds.delete(item.id);
+        state.stillTrickyMap[item.id] = item;
+
+        entry = state.progress.items && state.progress.items[String(item.id)];
+        if (entry && entry.masteredCount > 0) {
+          entry.masteredCount -= 1;
+        }
+        state.progress = recordOutcome(state.progress, item, "guessed", Date.now());
+        saveProgress(state.progress);
+
+        retriesUsed = state.retryCounts[item.id] || 0;
+        if (!state.lastAttemptQueued && retriesUsed < MAX_ROUND_RETRIES) {
+          state.retryCounts[item.id] = retriesUsed + 1;
+          state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+          state.lastAttemptQueued = true;
+        } else if (retriesUsed >= MAX_ROUND_RETRIES) {
+          state.resolvedIds.add(item.id);
+        }
+
+        el.guessBtn.disabled = true;
+        el.guessBtn.textContent = "Added back for another try";
+        el.feedbackBox.classList.remove("is-correct");
+        el.feedbackBox.classList.add("is-hinted");
+        el.feedbackTitle.textContent = "Good catch \u2014 flagged to practice again.";
+        el.feedbackBody.textContent = state.lastAttemptQueued
+          ? item.rationale + " We'll bring this back in a few questions so you can confirm you know it."
+          : item.rationale;
+
+        updateStatus();
+        setNextButtonLabel();
+      });
+
       el.nextBtn.addEventListener("click", function () {
-        if (state.index + 1 < state.deck.length) {
+        if (state.index + 1 < state.queue.length) {
           state.index += 1;
           renderQuestion();
         } else {
@@ -903,16 +1808,24 @@
       });
 
       el.retryMissedBtn.addEventListener("click", function () {
-        if (state.missed.length > 0) {
-          startRound(state.missed, true);
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
+        if (trickyItems.length > 0) {
+          startRound(trickyItems, true);
         }
       });
 
-      el.restartAllBtn.addEventListener("click", function () {
+      el.tryRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
         startRound(QUESTION_BANK, false);
       });
 
-      startRound(QUESTION_BANK, false);
+      el.backMenuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      renderStartScreen();
     }());
   </script>
 </body>
