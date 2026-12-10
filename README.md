@@ -19,10 +19,10 @@ Each quiz is built around cognitive-science research for school-aged learners:
 - **Honest mastery tracking:** Missed, hinted, and **"I guessed"** questions quietly come back a few questions later until retrieved solo (capped at 2 retries per sitting to avoid frustration).
 - **Recommended 3-Session Routine:**
   1. **Day 1:** Full Quiz in *Multiple Choice (Think First)* mode (~8 min).
-  2. **Day 2–3:** Tap **Quick Smart Review** to practice only tricky items (~3 min).
+  2. **Days 2 to 3:** Tap **Quick Smart Review** to practice only tricky items (~3 min).
   3. **Night before test:** Run **Recall Check** mode to confirm memory without choices.
 
-All review progress is stored **locally on each child's phone** (`localStorage`)—no accounts, no tracking, nothing leaves the device.
+All review progress and light/dark theme preferences are stored **locally on each child's phone** (`localStorage`), with no accounts, no tracking, and nothing leaving the device.
 
 ---
 
@@ -42,15 +42,16 @@ All review progress is stored **locally on each child's phone** (`localStorage`)
      ```text
      https://ainewtothegame.github.io/Practice-Tests/<filename>.html
      ```
-   - Text or send that link to your kids—clicking it opens the interactive test right in their browser.
+   - Text or send that link to your kids so clicking it opens the interactive test right in their browser.
 
 ---
 
-## Reusable Quiz Blueprint & AI Skill
+## Reusable Quiz Blueprint, Design System & AI Skill
 
-This repository includes the full quiz-creation blueprint and rules so any AI coding assistant can build matching tests from a teacher's quiz sheet—even when you aren't on your main laptop:
-- [`AGENTS.md`](AGENTS.md) — Repo-level rules automatically read by AI coding tools.
-- [`skills/kids-practice-test-builder/SKILL.md`](skills/kids-practice-test-builder/SKILL.md) — Complete step-by-step skill covering learning science, Pixel 8 Pro mobile layout, Family Link single-file safety, `localStorage` schema, and GitHub Pages publishing.
+This repository includes the full quiz-creation blueprint, design system, and quality rules so any AI coding assistant can build matching tests from a teacher's quiz sheet, even when you aren't on your main laptop:
+- [`DESIGN.md`](DESIGN.md): Visual direction, verified WCAG AA palette, typography, radii, and `ENERGY 2 / RHYTHM 2 / MOTION 1` dials.
+- [`AGENTS.md`](AGENTS.md): Repo-level rules automatically read by AI coding tools (routing to `DESIGN.md`, the quiz skill, and `antislop`).
+- [`skills/kids-practice-test-builder/SKILL.md`](skills/kids-practice-test-builder/SKILL.md): Complete step-by-step skill covering learning science, Pixel 8 Pro mobile layout, Family Link single-file safety, `localStorage` schema, `antislop` Delivery Gate checks, and GitHub Pages publishing.
 
 ---
 
@@ -67,7 +68,7 @@ If a child's device is set to **Only allow approved sites** in Google Family Lin
    ```text
    ainewtothegame.github.io
    ```
-   > **Important:** Add **`ainewtothegame.github.io`** — do **not** add `github.io` or `github.com`. That way your kids can **only** open your practice tests and cannot browse GitHub or anyone else's site.
+   > **Important:** Add **`ainewtothegame.github.io`**, and do **not** add `github.io` or `github.com`. That way your kids can **only** open your practice tests and cannot browse GitHub or anyone else's site.
 
 ### Troubleshooting on Kids' Devices
 - **Give it a few minutes to sync** after adding `ainewtothegame.github.io` (or tap the link on their device, choose **Ask your parent**, and approve it immediately).
@@ -78,4 +79,4 @@ If a child's device is set to **Only allow approved sites** in Google Family Lin
 
 ## Privacy Note
 
-This repository is **public** (required for GitHub Pages on a free GitHub account). `robots.txt` and `noindex` meta tags are included to keep pages out of search engines, and anyone with the exact URL can open a file—so avoid putting last names, school names, or other personal information inside quiz files.
+This repository is **public** (required for GitHub Pages on a free GitHub account). `robots.txt` and `noindex` meta tags are included to keep pages out of search engines, and anyone with the exact URL can open a file, so avoid putting last names, school names, or other personal information inside quiz files.
