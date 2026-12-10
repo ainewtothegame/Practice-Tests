@@ -5,8 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Practice Tests</title>
+  <meta name="theme-color" id="theme-color-meta" content="#f6f4ef">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = window.localStorage.getItem('practice-tests:theme');
+      } catch (err) {
+        saved = null;
+      }
+      var prefersDark = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('theme-color-meta');
+      if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#161412' : '#f6f4ef');
+      }
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f6f4ef;
       --surface: #ffffff;
       --surface-subtle: #efebe2;
@@ -37,6 +57,7 @@
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --bg: #161412;
         --surface: #221f1c;
         --surface-subtle: #2d2925;
@@ -64,6 +85,7 @@
     }
 
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #161412;
       --surface: #221f1c;
       --surface-subtle: #2d2925;
@@ -198,6 +220,43 @@
       color: var(--text);
       font-size: 0.92rem;
       font-weight: 700;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .theme-switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 2px solid var(--control-border);
+    }
+
+    .theme-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-switch {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-thumb {
+      background: var(--accent-fg);
+      transform: translateX(14px);
     }
 
     .btn-refresh:hover:not(:disabled),
@@ -439,11 +498,21 @@
       .btn-secondary {
         transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       }
+
+      .theme-switch {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-thumb {
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .btn-refresh,
       .theme-btn,
+      .theme-switch,
+      .theme-thumb,
       .btn-primary,
       .btn-secondary {
         transition: none;
@@ -471,7 +540,10 @@
         <p class="subtitle">Tap a test to start, or copy a link to share.</p>
       </div>
       <div class="header-actions">
-        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">Dark theme</button>
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">
+          <span class="theme-switch" aria-hidden="true"><span class="theme-thumb"></span></span>
+          <span>Dark mode</span>
+        </button>
         <button id="refresh-btn" type="button" class="btn-refresh">Refresh</button>
       </div>
     </header>
@@ -667,6 +739,7 @@
       var contentArea = document.getElementById('content-area');
       var refreshBtn = document.getElementById('refresh-btn');
       var themeToggleBtn = document.getElementById('theme-toggle-btn');
+      var themeColorMeta = document.getElementById('theme-color-meta');
       var searchWrap = document.getElementById('search-wrap');
       var searchInput = document.getElementById('search-input');
       var statusRegion = document.getElementById('status-region');
@@ -696,13 +769,35 @@
         currentTheme = theme;
         document.documentElement.setAttribute('data-theme', theme);
         themeToggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-        themeToggleBtn.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', theme === 'dark' ? '#161412' : '#f6f4ef');
+        }
       }
 
       function initTheme() {
         var prefersDark = typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches;
         applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
+
+      function bindSystemThemeListener() {
+        var mediaQuery;
+        var handler;
+        if (typeof window.matchMedia !== 'function') {
+          return;
+        }
+        mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        handler = function () {
+          var stored = readStoredTheme();
+          if (stored !== 'dark' && stored !== 'light') {
+            initTheme();
+          }
+        };
+        if (typeof mediaQuery.addEventListener === 'function') {
+          mediaQuery.addEventListener('change', handler);
+        } else if (typeof mediaQuery.addListener === 'function') {
+          mediaQuery.addListener(handler);
+        }
       }
 
       function announce(message) {
@@ -1026,6 +1121,7 @@
         var next = currentTheme === 'dark' ? 'light' : 'dark';
         applyTheme(next);
         saveStoredTheme(next);
+        announce(next === 'dark' ? 'Dark mode on.' : 'Dark mode off.');
       });
 
       refreshBtn.addEventListener('click', function () {
@@ -1037,18 +1133,29 @@
       });
 
       window.addEventListener('pageshow', function () {
+        initTheme();
         if (allItems.length > 0) {
           renderTestList();
         }
       });
 
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && allItems.length > 0) {
-          renderTestList();
+        if (!document.hidden) {
+          initTheme();
+          if (allItems.length > 0) {
+            renderTestList();
+          }
+        }
+      });
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === THEME_KEY || e.key === null) {
+          initTheme();
         }
       });
 
       initTheme();
+      bindSystemThemeListener();
       loadTests(false);
     })();
   </script>

@@ -58,7 +58,7 @@ Apply cognitive-science best practices to ensure tests build durable recall and 
 
 Every quiz writes device-local progress (wrapped in `try/catch`) so `index.html` and the quiz's **Quick Smart Review** mode stay in sync without servers or accounts:
 
-- **Theme key:** `practice-tests:theme` (`"light"` or `"dark"`), synced between `index.html` and every quiz page.
+- **Theme key:** `practice-tests:theme` (`"light"` or `"dark"`), synced between `index.html` and every quiz page on load (`<head>` bootstrap), `pageshow`, `visibilitychange`, `storage`, and live OS `prefers-color-scheme` changes when unset.
 - **Progress key:** `practice-tests:v1:<repoPath>` (e.g., `practice-tests:v1:math-fractions-quiz.html`, matching `QUIZ_ID`).
 - **Schema:**
   ```json
@@ -89,7 +89,7 @@ Every quiz writes device-local progress (wrapped in `try/catch`) so `index.html`
 Before writing any UI, copy, or comments for a new quiz, load `DESIGN.md` and run the `antislop` system (`antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `antislop-copywriting`, `antislop-code`):
 
 - **Direction & Dials (`DESIGN.md`):** Honor `ENERGY 2 / RHYTHM 2 / MOTION 1` and the "Warm Study Index Card" motif (`3px solid var(--accent)` top edge on `.card` focal panels, system serif `<h1>`, flat secondary `.status-card` panels, zero infinite animations).
-- **Theme Toggle & Contrast:** Include the working `Dark theme` / `Light theme` toggle persisted under `practice-tests:theme`. Verify all text pairings (`>= 4.5:1`), interactive `--control-border` borders (`>= 3.0:1`), focus rings (`>= 3.0:1`), and dark-mode option letter badges (`--ok-badge-fg: #161412` on `#34d399`, `--bad-badge-fg: #161412` on `#f87171`) with `antislop-human/contrast-check.py` or use the exact verified tokens in `DESIGN.md`.
+- **Theme Toggle & Contrast:** Include the synchronous `<head>` theme bootstrap script, `<meta name="theme-color" id="theme-color-meta">`, CSS `color-scheme`, constant-label `Dark mode` switch button (`aria-pressed`, sliding indicator, polite live announcement), and live OS / `pageshow` / `visibilitychange` / `storage` sync persisted under `practice-tests:theme`. Verify all text pairings (`>= 4.5:1`), interactive `--control-border` borders (`>= 3.0:1`), focus rings (`>= 3.0:1`), and dark-mode option letter badges (`--ok-badge-fg: #161412` on `#34d399`, `--bad-badge-fg: #161412` on `#f87171`) with `antislop-human/contrast-check.py` or use the exact verified tokens in `DESIGN.md`.
 - **Copywriting & Comments:** Zero em dashes (`U+2014`, `&mdash;`, `\u2014`) anywhere in questions, hints, UI strings, or docs (R-02). Reserve exclamation marks for milestone completions rather than routine feedback. Keep code comments concise and constraint-only (never narrate obvious HTML/CSS/JS).
 - **Semantics & Mobile Affordances (Pixel 8 Pro & `320px` to `1440px`):**
   - Base-layer `cursor: pointer` on enabled links/buttons/labels and `cursor: not-allowed` on `:disabled`.
