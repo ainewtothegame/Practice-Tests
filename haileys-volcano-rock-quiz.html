@@ -5,8 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Hailey's Volcano &amp; Rock Quiz</title>
+  <meta name="theme-color" id="theme-color-meta" content="#f6f4ef">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = window.localStorage.getItem("practice-tests:theme");
+      } catch (err) {
+        saved = null;
+      }
+      var prefersDark = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.getElementById("theme-color-meta");
+      if (meta) {
+        meta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+      }
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f6f4ef;
       --surface: #ffffff;
       --surface-subtle: #efebe2;
@@ -39,6 +59,7 @@
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --bg: #161412;
         --surface: #221f1c;
         --surface-subtle: #2d2925;
@@ -68,6 +89,7 @@
     }
 
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #161412;
       --surface: #221f1c;
       --surface-subtle: #2d2925;
@@ -181,6 +203,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       min-height: 44px;
       padding: 8px 14px;
       border-radius: var(--radius-control);
@@ -190,6 +213,36 @@
       font-size: 0.9rem;
       font-weight: 700;
       text-decoration: none;
+    }
+
+    .theme-switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 2px solid var(--control-border);
+    }
+
+    .theme-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-switch {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-thumb {
+      background: var(--accent-fg);
+      transform: translateX(14px);
     }
 
     .back-link:hover,
@@ -761,6 +814,18 @@
       color: var(--text-muted);
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       .progress-fill {
         transition: width 0.25s ease;
@@ -777,12 +842,22 @@
       .btn-guess {
         transition: background-color 0.15s ease, border-color 0.15s ease;
       }
+
+      .theme-switch {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-thumb {
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .progress-fill,
       .back-link,
       .theme-btn,
+      .theme-switch,
+      .theme-thumb,
       .btn-menu-sm,
       .mode-btn,
       .option-btn,
@@ -814,8 +889,12 @@
         <nav aria-label="Site navigation">
           <a class="back-link" href="./">All Practice Tests</a>
         </nav>
-        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">Dark theme</button>
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">
+          <span class="theme-switch" aria-hidden="true"><span class="theme-thumb"></span></span>
+          <span>Dark mode</span>
+        </button>
       </div>
+      <div id="theme-status" class="sr-only" aria-live="polite"></div>
       <h1 class="title">Hailey's Volcano &amp; Rock Quiz</h1>
       <p class="subtitle">Earth's Features &amp; Processes &bull; Lesson 2 Vocabulary (20 Questions)</p>
     </header>
@@ -1480,6 +1559,8 @@
 
       var el = {
         themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        themeColorMeta: document.getElementById("theme-color-meta"),
+        themeStatus: document.getElementById("theme-status"),
         emptyCard: document.getElementById("empty-card"),
         startCard: document.getElementById("start-card"),
         historyBanner: document.getElementById("history-banner"),
@@ -1531,17 +1612,47 @@
         missedList: document.getElementById("missed-list")
       };
 
+      function announceTheme(message) {
+        if (!el.themeStatus) return;
+        el.themeStatus.textContent = "";
+        window.setTimeout(function () {
+          el.themeStatus.textContent = message;
+        }, 20);
+      }
+
       function applyTheme(theme) {
         state.theme = theme;
         document.documentElement.setAttribute("data-theme", theme);
         el.themeToggleBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-        el.themeToggleBtn.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+        if (el.themeColorMeta) {
+          el.themeColorMeta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+        }
       }
 
       function initTheme() {
         var prefersDark = typeof window.matchMedia === "function" &&
           window.matchMedia("(prefers-color-scheme: dark)").matches;
         applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
+
+      function bindSystemThemeListener() {
+        var mediaQuery;
+        var handler;
+        if (typeof window.matchMedia !== "function") {
+          return;
+        }
+        mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        handler = function () {
+          var stored = readStoredTheme();
+          if (stored !== "dark" && stored !== "light") {
+            initTheme();
+          }
+        };
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", handler);
+        } else if (typeof mediaQuery.addListener === "function") {
+          mediaQuery.addListener(handler);
+        }
       }
 
       function renderStartScreen() {
@@ -1917,6 +2028,7 @@
         var next = state.theme === "dark" ? "light" : "dark";
         applyTheme(next);
         saveStoredTheme(next);
+        announceTheme(next === "dark" ? "Dark mode on." : "Dark mode off.");
       });
 
       el.modeMcBtn.addEventListener("click", function () {
@@ -2069,7 +2181,24 @@
         renderStartScreen();
       });
 
+      window.addEventListener("pageshow", function () {
+        initTheme();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          initTheme();
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === THEME_KEY || e.key === null) {
+          initTheme();
+        }
+      });
+
       initTheme();
+      bindSystemThemeListener();
       renderStartScreen();
     }());
   </script>
