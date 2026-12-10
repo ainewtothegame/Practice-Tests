@@ -6,54 +6,93 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Hailey's Volcano &amp; Rock Quiz</title>
   <style>
-    /* Design tokens with automatic light/dark adaptation */
     :root {
       --bg: #f6f4ef;
       --surface: #ffffff;
       --surface-subtle: #efebe2;
+      --surface-active: #e2dcd0;
       --text: #1c1917;
       --text-muted: #57534e;
       --border: #d6d3cd;
+      --control-border: #78716c;
       --accent: #b45309;
       --accent-hover: #92400e;
+      --accent-active: #78350f;
       --accent-fg: #ffffff;
       --accent-soft: #fef3c7;
       --ok-bg: #ecfdf5;
       --ok-border: #047857;
       --ok-text: #065f46;
+      --ok-badge-fg: #ffffff;
       --bad-bg: #fef2f2;
       --bad-border: #b91c1c;
       --bad-text: #991b1b;
+      --bad-badge-fg: #ffffff;
       --hint-bg: #eff6ff;
       --hint-border: #1d4ed8;
       --hint-text: #1e3a8a;
-      --radius: 14px;
-      --shadow: 0 6px 22px rgba(28, 25, 23, 0.08);
+      --radius-tag: 6px;
+      --radius-control: 10px;
+      --radius-card: 14px;
+      --shadow-focal: 0 8px 24px rgba(28, 25, 23, 0.08);
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #161412;
         --surface: #221f1c;
         --surface-subtle: #2d2925;
+        --surface-active: #3a352f;
         --text: #f5f5f4;
         --text-muted: #c7c2bc;
         --border: #44403c;
+        --control-border: #8f8880;
         --accent: #f59e0b;
         --accent-hover: #fbbf24;
-        --accent-fg: #1c1917;
+        --accent-active: #d97706;
+        --accent-fg: #161412;
         --accent-soft: #3b2d12;
         --ok-bg: #0f2e24;
         --ok-border: #34d399;
         --ok-text: #a7f3d0;
+        --ok-badge-fg: #161412;
         --bad-bg: #361717;
         --bad-border: #f87171;
         --bad-text: #fecaca;
+        --bad-badge-fg: #161412;
         --hint-bg: #172554;
         --hint-border: #60a5fa;
         --hint-text: #dbeafe;
-        --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+        --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
       }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #161412;
+      --surface: #221f1c;
+      --surface-subtle: #2d2925;
+      --surface-active: #3a352f;
+      --text: #f5f5f4;
+      --text-muted: #c7c2bc;
+      --border: #44403c;
+      --control-border: #8f8880;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-active: #d97706;
+      --accent-fg: #161412;
+      --accent-soft: #3b2d12;
+      --ok-bg: #0f2e24;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --ok-badge-fg: #161412;
+      --bad-bg: #361717;
+      --bad-border: #f87171;
+      --bad-text: #fecaca;
+      --bad-badge-fg: #161412;
+      --hint-bg: #172554;
+      --hint-border: #60a5fa;
+      --hint-text: #dbeafe;
+      --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
     }
 
     * {
@@ -73,6 +112,50 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    a[href],
+    button,
+    label[for],
+    label:has(> input[type="checkbox"]),
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    main:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
     .app {
       width: 100%;
       max-width: 680px;
@@ -80,21 +163,28 @@
       padding: 16px 14px 36px;
     }
 
-    .top-nav {
+    .site-header {
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .back-link {
+    .back-link,
+    .theme-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       min-height: 44px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface);
       color: var(--text);
       font-size: 0.9rem;
@@ -102,18 +192,22 @@
       text-decoration: none;
     }
 
-    .back-link:hover {
+    .back-link:hover,
+    .theme-btn:hover {
       background: var(--surface-subtle);
       border-color: var(--accent);
     }
 
-    .header {
-      margin-bottom: 14px;
+    .back-link:active,
+    .theme-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
     }
 
     .title {
       margin: 0 0 4px;
-      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: clamp(1.4rem, 4.6vw, 1.85rem);
       line-height: 1.2;
       letter-spacing: -0.01em;
     }
@@ -124,31 +218,12 @@
       color: var(--text-muted);
     }
 
-    button,
-    a {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Progress and score bar */
     .status-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-card);
       padding: 12px 14px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
     }
 
     .status-row {
@@ -171,22 +246,24 @@
 
     .round-pill {
       display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 4px 10px;
+      border-radius: var(--radius-tag);
       background: var(--accent-soft);
+      border: 1px solid var(--control-border);
       color: var(--text);
       font-size: 0.82rem;
       font-weight: 700;
     }
 
     .btn-menu-sm {
-      min-height: 38px;
-      padding: 4px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface-subtle);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 700;
     }
 
@@ -194,10 +271,15 @@
       border-color: var(--accent);
     }
 
+    .btn-menu-sm:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
     .progress-track {
       width: 100%;
       height: 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-tag);
       background: var(--surface-subtle);
       overflow: hidden;
     }
@@ -205,31 +287,30 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      border-radius: 999px;
+      border-radius: var(--radius-tag);
       background: var(--accent);
-      transition: width 0.25s ease;
     }
 
-    /* Main card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-card);
       padding: 18px 16px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-focal);
     }
 
     .section-heading {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
+      margin: 0 0 10px;
+      font-size: 1.08rem;
       font-weight: 700;
     }
 
     .history-banner {
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--accent-soft);
-      border: 1px solid var(--accent);
+      border: 2px solid var(--accent);
       color: var(--text);
       font-size: 0.95rem;
       font-weight: 600;
@@ -252,19 +333,24 @@
     .mode-btn {
       min-height: 64px;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface);
       color: var(--text);
       text-align: left;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .mode-btn:hover {
       background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .mode-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
     }
 
     .mode-btn[aria-pressed="true"] {
@@ -293,12 +379,15 @@
       gap: 10px;
       min-height: 48px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      border: 2px solid var(--control-border);
       font-size: 0.94rem;
       font-weight: 600;
-      cursor: pointer;
+    }
+
+    .toggle-label:hover {
+      border-color: var(--accent);
     }
 
     .toggle-checkbox {
@@ -306,7 +395,6 @@
       height: 22px;
       accent-color: var(--accent);
       flex: 0 0 auto;
-      cursor: pointer;
     }
 
     .reset-row {
@@ -318,8 +406,8 @@
     .btn-text-danger {
       min-height: 44px;
       padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      border: 2px solid transparent;
       background: transparent;
       color: var(--text-muted);
       font-size: 0.86rem;
@@ -331,6 +419,10 @@
       color: var(--bad-text);
       background: var(--bad-bg);
       border-color: var(--bad-border);
+    }
+
+    .btn-text-danger:active {
+      transform: translateY(1px);
     }
 
     .question-text {
@@ -348,23 +440,31 @@
     .btn-hint {
       min-height: 48px;
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       border: 2px solid var(--hint-border);
-      background: transparent;
+      background: var(--surface);
       color: var(--text);
       font-size: 0.95rem;
       font-weight: 700;
     }
 
+    .btn-hint:hover:not(:disabled) {
+      background: var(--hint-bg);
+    }
+
+    .btn-hint:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
     .btn-hint:disabled {
       opacity: 0.65;
-      cursor: default;
     }
 
     .hint-box {
       margin-top: 10px;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       border: 2px solid var(--hint-border);
       background: var(--hint-bg);
       color: var(--hint-text);
@@ -382,13 +482,13 @@
     .hint-note {
       margin: 2px 0 0;
       font-size: 0.86rem;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .think-box,
     .recall-box {
       padding: 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       margin-bottom: 12px;
@@ -402,7 +502,7 @@
 
     .recall-answer-card {
       padding: 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       border: 2px solid var(--accent);
       margin-bottom: 12px;
@@ -429,8 +529,8 @@
       width: 100%;
       min-height: 54px;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface);
       color: var(--text);
       text-align: left;
@@ -440,7 +540,6 @@
       align-items: flex-start;
       gap: 10px;
       overflow-wrap: break-word;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .option-btn:hover:not(:disabled) {
@@ -448,16 +547,18 @@
       border-color: var(--accent);
     }
 
-    .option-btn:disabled {
-      cursor: default;
+    .option-btn:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
     }
 
     .option-letter {
       flex: 0 0 auto;
       min-width: 28px;
       height: 28px;
-      border-radius: 8px;
+      border-radius: var(--radius-tag);
       background: var(--surface-subtle);
+      border: 1px solid var(--control-border);
       color: var(--text);
       display: inline-flex;
       align-items: center;
@@ -474,7 +575,8 @@
 
     .option-btn.is-correct .option-letter {
       background: var(--ok-border);
-      color: #ffffff;
+      border-color: var(--ok-border);
+      color: var(--ok-badge-fg);
     }
 
     .option-btn.is-wrong {
@@ -485,13 +587,14 @@
 
     .option-btn.is-wrong .option-letter {
       background: var(--bad-border);
-      color: #ffffff;
+      border-color: var(--bad-border);
+      color: var(--bad-badge-fg);
     }
 
     .feedback {
       margin-top: 16px;
       padding: 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       border: 2px solid var(--border);
       font-size: 0.98rem;
     }
@@ -531,7 +634,7 @@
     .btn-guess {
       min-height: 48px;
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: var(--radius-control);
       border: 2px solid var(--ok-border);
       background: var(--surface);
       color: var(--text);
@@ -543,9 +646,13 @@
       background: var(--surface-subtle);
     }
 
+    .btn-guess:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
     .btn-guess:disabled {
       opacity: 0.85;
-      cursor: default;
     }
 
     .actions {
@@ -559,7 +666,7 @@
     .btn-secondary {
       min-height: 50px;
       padding: 12px 18px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       font-size: 1rem;
       font-weight: 700;
       flex: 1 1 200px;
@@ -571,19 +678,38 @@
       color: var(--accent-fg);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
 
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      border-color: var(--accent-active);
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+    }
+
     .btn-secondary {
-      border: 2px solid var(--border);
+      border: 2px solid var(--control-border);
       background: var(--surface-subtle);
       color: var(--text);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--accent);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.7;
     }
 
     .score-big {
@@ -595,14 +721,20 @@
     .spaced-tip {
       margin: 14px 0 0;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       font-size: 0.94rem;
     }
 
+    .missed-heading {
+      margin: 18px 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
     .missed-list {
-      margin: 14px 0 0;
+      margin: 10px 0 0;
       padding: 0;
       list-style: none;
       display: flex;
@@ -612,7 +744,7 @@
 
     .missed-item {
       padding: 12px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       font-size: 0.94rem;
@@ -622,144 +754,198 @@
       font-weight: 800;
     }
 
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-fill {
+        transition: width 0.25s ease;
+      }
+
+      .back-link,
+      .theme-btn,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill,
+      .back-link,
+      .theme-btn,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: none;
+      }
+
+      a:active,
+      button:active,
+      button:active:not(:disabled) {
+        transform: none;
+      }
+    }
+
     .hidden {
       display: none !important;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <nav class="top-nav" aria-label="Site navigation">
-      <a class="back-link" href="./">&larr; All Practice Tests</a>
-    </nav>
+  <a class="skip-link" href="#main-content">Skip to quiz</a>
 
-    <header class="header">
+  <div class="app">
+    <header class="site-header">
+      <div class="top-bar">
+        <nav aria-label="Site navigation">
+          <a class="back-link" href="./">All Practice Tests</a>
+        </nav>
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">Dark theme</button>
+      </div>
       <h1 class="title">Hailey's Volcano &amp; Rock Quiz</h1>
       <p class="subtitle">Earth's Features &amp; Processes &bull; Lesson 2 Vocabulary (20 Questions)</p>
     </header>
 
-    <!-- Start / setup view -->
-    <section id="start-card" class="card" aria-label="Practice setup">
-      <div id="history-banner" class="history-banner hidden"></div>
+    <main id="main-content" tabindex="-1">
+      <section id="empty-card" class="card hidden" role="status" aria-label="No questions available">
+        <h2 class="section-heading">No questions loaded yet</h2>
+        <p>Add questions to this quiz file, or return to the test list to pick another quiz.</p>
+      </section>
 
-      <h2 class="section-heading">Choose how to practice</h2>
-      <div class="mode-grid" role="group" aria-label="Study mode">
-        <button id="mode-mc-btn" type="button" class="mode-btn" aria-pressed="true">
-          <span class="mode-title">Multiple Choice</span>
-          <span class="mode-desc">Best for Day 1 learning</span>
-        </button>
-        <button id="mode-recall-btn" type="button" class="mode-btn" aria-pressed="false">
-          <span class="mode-title">Recall Check</span>
-          <span class="mode-desc">Best for Days 2&ndash;3 memory check</span>
-        </button>
-      </div>
+      <section id="start-card" class="card" aria-label="Practice setup">
+        <div id="history-banner" class="history-banner hidden"></div>
 
-      <div id="think-first-row" class="toggle-row">
-        <label class="toggle-label" for="think-first-toggle">
-          <input id="think-first-toggle" class="toggle-checkbox" type="checkbox" checked>
-          <span>Think first before showing choices (stronger memory)</span>
-        </label>
-      </div>
-
-      <div class="actions">
-        <button id="start-smart-btn" type="button" class="btn-primary hidden"></button>
-        <button id="start-full-btn" type="button" class="btn-primary">Start Practice (All 20)</button>
-      </div>
-
-      <div class="reset-row">
-        <button id="reset-progress-btn" type="button" class="btn-text-danger hidden">Reset saved progress</button>
-      </div>
-    </section>
-
-    <!-- Progress bar and live score (shown during active round) -->
-    <section id="status-card" class="status-card hidden" aria-label="Quiz progress">
-      <div class="status-row">
-        <span id="progress-text">Solo mastered: 0 of 20</span>
-        <div class="status-right">
-          <span id="round-pill" class="round-pill">Think First &bull; MC</span>
-          <span id="remaining-text">Left: 20</span>
-          <button id="menu-btn" type="button" class="btn-menu-sm">Menu</button>
+        <h2 class="section-heading">Choose how to practice</h2>
+        <div class="mode-grid" role="group" aria-label="Study mode">
+          <button id="mode-mc-btn" type="button" class="mode-btn" aria-pressed="true">
+            <span class="mode-title">Multiple Choice</span>
+            <span class="mode-desc">Best for Day 1 learning</span>
+          </button>
+          <button id="mode-recall-btn" type="button" class="mode-btn" aria-pressed="false">
+            <span class="mode-title">Recall Check</span>
+            <span class="mode-desc">Best for Days 2 to 3 memory check</span>
+          </button>
         </div>
-      </div>
-      <div class="progress-track" aria-hidden="true">
-        <div id="progress-fill" class="progress-fill"></div>
-      </div>
-    </section>
 
-    <!-- Active question view -->
-    <section id="quiz-card" class="card hidden" aria-live="polite">
-      <h2 id="question-text" class="question-text"></h2>
-
-      <div class="hint-row">
-        <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
-          Hint 1 (Gentle Nudge)
-        </button>
-        <div id="hint-box" class="hint-box hidden">
-          <p id="hint-line-1" class="hint-line hidden"></p>
-          <p id="hint-line-2" class="hint-line hidden"></p>
-          <p class="hint-note">Using a hint is totally fine &mdash; we'll bring this question back later so you can try it solo.</p>
+        <div id="think-first-row" class="toggle-row">
+          <label class="toggle-label" for="think-first-toggle">
+            <input id="think-first-toggle" class="toggle-checkbox" type="checkbox" checked>
+            <span>Think first before showing choices (stronger memory)</span>
+          </label>
         </div>
-      </div>
 
-      <!-- Stepwise MCQ prompt -->
-      <div id="think-box" class="think-box hidden">
-        <p class="think-prompt">Try recalling the answer in your head first, then tap below to check the choices.</p>
-        <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
-      </div>
+        <div class="actions">
+          <button id="start-smart-btn" type="button" class="btn-primary hidden"></button>
+          <button id="start-full-btn" type="button" class="btn-primary">Start Practice (All 20)</button>
+        </div>
 
-      <!-- Multiple choice options -->
-      <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
+        <div class="reset-row">
+          <button id="reset-progress-btn" type="button" class="btn-text-danger hidden">Reset saved progress</button>
+        </div>
+      </section>
 
-      <!-- Recall check panel -->
-      <div id="recall-box" class="recall-box hidden">
-        <button id="reveal-answer-btn" type="button" class="btn-primary">Reveal Answer</button>
-        <div id="recall-answer-wrap" class="hidden">
-          <div class="recall-answer-card">
-            <p id="recall-answer-title" class="recall-answer-title"></p>
-            <p id="recall-answer-body" class="recall-answer-body"></p>
-          </div>
-          <div class="actions">
-            <button id="recall-knew-btn" type="button" class="btn-primary">I knew it!</button>
-            <button id="recall-again-btn" type="button" class="btn-secondary">Practice again</button>
+      <section id="status-card" class="status-card hidden" aria-label="Quiz progress">
+        <div class="status-row">
+          <span id="progress-text">Solo mastered: 0 of 20</span>
+          <div class="status-right">
+            <span id="round-pill" class="round-pill">Think First &bull; MC</span>
+            <span id="remaining-text">Left: 20</span>
+            <button id="menu-btn" type="button" class="btn-menu-sm">Menu</button>
           </div>
         </div>
-      </div>
-
-      <!-- Explanatory feedback -->
-      <div id="feedback-box" class="feedback hidden">
-        <p id="feedback-title" class="feedback-title"></p>
-        <p id="feedback-body" class="feedback-body"></p>
-        <div id="guess-row" class="guess-row hidden">
-          <button id="guess-btn" type="button" class="btn-guess">I guessed &mdash; practice this again</button>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
         </div>
-      </div>
+      </section>
 
-      <div class="actions">
-        <button id="next-btn" type="button" class="btn-primary hidden">Next Question</button>
-      </div>
-    </section>
+      <section id="quiz-card" class="card hidden" aria-live="polite">
+        <h2 id="question-text" class="question-text"></h2>
 
-    <!-- End-of-round summary view -->
-    <section id="summary-card" class="card hidden" aria-live="polite">
-      <p id="summary-score" class="score-big"></p>
-      <p id="summary-message"></p>
+        <div class="hint-row">
+          <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
+            Hint 1 (Gentle Nudge)
+          </button>
+          <div id="hint-box" class="hint-box hidden">
+            <p id="hint-line-1" class="hint-line hidden"></p>
+            <p id="hint-line-2" class="hint-line hidden"></p>
+            <p class="hint-note">Using a hint is totally fine. We'll bring this question back later so you can try it solo.</p>
+          </div>
+        </div>
 
-      <div class="spaced-tip">
-        <strong>Spaced practice tip:</strong> Come back in 1&ndash;2 days for a quick Smart Review, or try <strong>Recall Check</strong> mode to test yourself without seeing choices.
-      </div>
+        <div id="think-box" class="think-box hidden">
+          <p class="think-prompt">Try recalling the answer in your head first, then tap below to check the choices.</p>
+          <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
+        </div>
 
-      <div class="actions">
-        <button id="retry-missed-btn" type="button" class="btn-primary hidden">Retry Tricky Items</button>
-        <button id="try-recall-btn" type="button" class="btn-primary hidden">Try Recall Check Mode</button>
-        <button id="back-menu-btn" type="button" class="btn-secondary">Back to Start</button>
-      </div>
+        <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
 
-      <div id="missed-section" class="hidden">
-        <h3>Terms to keep practicing</h3>
-        <ul id="missed-list" class="missed-list"></ul>
-      </div>
-    </section>
-  </main>
+        <div id="recall-box" class="recall-box hidden">
+          <button id="reveal-answer-btn" type="button" class="btn-primary">Reveal Answer</button>
+          <div id="recall-answer-wrap" class="hidden">
+            <div class="recall-answer-card">
+              <p id="recall-answer-title" class="recall-answer-title"></p>
+              <p id="recall-answer-body" class="recall-answer-body"></p>
+            </div>
+            <div class="actions">
+              <button id="recall-knew-btn" type="button" class="btn-primary">I knew it</button>
+              <button id="recall-again-btn" type="button" class="btn-secondary">Practice again</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback-box" class="feedback hidden">
+          <p id="feedback-title" class="feedback-title"></p>
+          <p id="feedback-body" class="feedback-body"></p>
+          <div id="guess-row" class="guess-row hidden">
+            <button id="guess-btn" type="button" class="btn-guess">I guessed. Practice this again</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="next-btn" type="button" class="btn-primary hidden">Next Question</button>
+        </div>
+      </section>
+
+      <section id="summary-card" class="card hidden" aria-live="polite">
+        <h2 class="section-heading">Round summary</h2>
+        <p id="summary-score" class="score-big"></p>
+        <p id="summary-message"></p>
+
+        <div class="spaced-tip">
+          <strong>Spaced practice tip:</strong> Come back in 1 to 2 days for a quick Smart Review, or try <strong>Recall Check</strong> mode to test yourself without seeing choices.
+        </div>
+
+        <div class="actions">
+          <button id="retry-missed-btn" type="button" class="btn-primary hidden">Retry Tricky Items</button>
+          <button id="try-recall-btn" type="button" class="btn-primary hidden">Try Recall Check Mode</button>
+          <button id="back-menu-btn" type="button" class="btn-secondary">Back to Start</button>
+        </div>
+
+        <div id="missed-section" class="hidden">
+          <h3 class="missed-heading">Terms to keep practicing</h3>
+          <ul id="missed-list" class="missed-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Progress stays on this device.
+    </footer>
+  </div>
 
   <script>
     (function () {
@@ -767,11 +953,11 @@
 
       var QUIZ_ID = "haileys-volcano-rock-quiz.html";
       var STORAGE_KEY = "practice-tests:v1:" + QUIZ_ID;
+      var THEME_KEY = "practice-tests:theme";
       var LETTERS = ["A", "B", "C", "D"];
       var REQUEUE_SPACING = 3;
       var MAX_ROUND_RETRIES = 2;
 
-      // Complete bank of 20 questions (2 per vocabulary term) with 2-step scaffolded hints.
       var QUESTION_BANK = [
         {
           id: 1,
@@ -781,7 +967,7 @@
           answer: "Cone volcano",
           hints: [
             "Picture a steep volcano where sticky lava holds gas in until it pops.",
-            "Between the two volcano types, shield volcanoes have runny lava — this is the other kind with thick, slow lava."
+            "Between the two volcano types, shield volcanoes have runny lava, and this is the other kind with thick, slow lava."
           ],
           rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. A shield volcano has thin, fast lava, basalt is a cooled rock, and a model is a pretend copy."
         },
@@ -793,7 +979,7 @@
           answer: "Shield volcano",
           hints: [
             "Think of fast, thin lava spreading wide instead of blowing up.",
-            "Between the two volcano types, cone volcanoes explode from thick lava — this is the gentler, runny-lava kind."
+            "Between the two volcano types, cone volcanoes explode from thick lava, and this is the gentler, runny-lava kind."
           ],
           rationale: "A shield volcano has fast-flowing, thin lava that does not usually erupt with an explosion. Cone volcanoes trap pressure with thick lava, while felsite is cooled rock."
         },
@@ -805,7 +991,7 @@
           answer: "Felsite",
           hints: [
             "Match two clues together: light color + slow, thick lava.",
-            "It's a cooled volcanic rock, not liquid lava — and unlike dark basalt, this rock is light-colored."
+            "It's a cooled volcanic rock, not liquid lava, and unlike dark basalt, this rock is light-colored."
           ],
           rationale: "Felsite forms when thick, slow-moving lava cools and is usually light in color. Basalt is usually very dark, lava is still liquid, and a cone volcano is the landform."
         },
@@ -817,7 +1003,7 @@
           answer: "Basalt",
           hints: [
             "Pair fast, runny lava with a very dark cooled stone.",
-            "It's a solid cooled rock, not liquid lava — and unlike pale felsite, this stone is very dark."
+            "It's a solid cooled rock, not liquid lava, and unlike pale felsite, this stone is very dark."
           ],
           rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark in color. Felsite is light-colored from thick lava, and a shield volcano is the volcano itself, not the rock."
         },
@@ -865,7 +1051,7 @@
           answer: "Rock",
           hints: [
             "Look for a general word for solid earth material above or below ground.",
-            "It isn't melted liquid or a specific cooled lava shade — it's the general solid natural material of Earth."
+            "It isn't melted liquid or a specific cooled lava shade. It's the general solid natural material of Earth."
           ],
           rationale: "Rock is a solid natural material found on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is a high landform with an opening."
         },
@@ -906,7 +1092,7 @@
           answer: "Slow-flowing, thick lava that usually explodes",
           hints: [
             "Ask how the lava moves first, then whether it explodes.",
-            "Thick, slow-moving lava traps pressure inside — pair 'thick' with 'explodes' and rule out rock or stand-in descriptions."
+            "Thick, slow-moving lava traps pressure inside. Pair 'thick' with 'explodes' and rule out rock or stand-in descriptions."
           ],
           rationale: "A cone volcano has slow-flowing, thick lava that usually erupts with an explosion. Fast, thin lava belongs to a shield volcano, and light cooled rock is felsite."
         },
@@ -923,7 +1109,7 @@
           answer: "Its lava is thin and fast-flowing",
           hints: [
             "Compare how easily runny liquid moves versus sticky liquid.",
-            "Pressure doesn't build up easily when melted material can race right out — look for the runny, fast-moving flow."
+            "Pressure doesn't build up easily when melted material can race right out. Look for the runny, fast-moving flow."
           ],
           rationale: "A shield volcano has fast-flowing, thin lava, so it does not usually erupt with an explosion. Thick, slow lava fits a cone volcano instead."
         },
@@ -939,8 +1125,8 @@
           ],
           answer: "Light color, formed from thick, slow-moving lava",
           hints: [
-            "Check both shade and lava speed—don't swap it with basalt.",
-            "Slow, thick lava cools into a pale rock — rule out liquid lava, landforms, and very dark stone."
+            "Check both shade and lava speed, and don't swap it with basalt.",
+            "Slow, thick lava cools into a pale rock. Rule out liquid lava, landforms, and very dark stone."
           ],
           rationale: "Felsite is usually light in color and forms when thick, slow-moving lava cools. Very dark rock from thin, fast-moving lava is basalt."
         },
@@ -957,7 +1143,7 @@
           answer: "It is usually very dark and forms from thin, fast-moving lava",
           hints: [
             "Remember basalt is already cooled solid stone, not melted flow.",
-            "Pair thin, fast-moving lava cooling with a very dark color — the opposite of pale, thick-lava rock."
+            "Pair thin, fast-moving lava cooling with a very dark color, the opposite of pale, thick-lava rock."
           ],
           rationale: "Basalt forms when thin, fast-moving lava cools and is usually very dark. Felsite is light from thick lava, lava is still liquid, and erupt is the action."
         },
@@ -1007,7 +1193,7 @@
           ],
           answer: "Lava is liquid rock from a volcano, while rock is solid",
           hints: [
-            "Compare melted versus hardened—not light versus dark.",
+            "Compare melted versus hardened, not light versus dark.",
             "One is still liquid flowing from a volcano, and the other is solid natural earth material."
           ],
           rationale: "Lava is liquid rock that flows or explodes from a volcano, while rock is a solid natural material. Color separates felsite and basalt, not lava and rock."
@@ -1024,8 +1210,8 @@
           ],
           answer: "Solid natural material; found on and under Earth's surface",
           hints: [
-            "Check both where it can be found—above ground counts too.",
-            "Think solid and natural — and remember you can find it both on Earth's surface and buried underneath."
+            "Check both where it can be found. Above ground counts too.",
+            "Think solid and natural, and remember you can find it both on Earth's surface and buried underneath."
           ],
           rationale: "Rock is a solid natural material found both on and under Earth's surface. Lava is liquid, a model is pretend, and a volcano is the high landform."
         },
@@ -1059,11 +1245,18 @@
           answer: "A high area of land with an opening for lava",
           hints: [
             "Look for the land feature that holds the opening.",
-            "Rule out the liquid material, the sudden action, and the cooled rock — pick the high area of land."
+            "Rule out the liquid material, the sudden action, and the cooled rock, and pick the high area of land."
           ],
           rationale: "A volcano is a high area of land with an opening where lava flows or explodes out from. The other choices describe lava, erupting, or felsite."
         }
       ];
+
+      function resolveTheme(storedTheme, prefersDark) {
+        if (storedTheme === "dark" || storedTheme === "light") {
+          return storedTheme;
+        }
+        return prefersDark ? "dark" : "light";
+      }
 
       function shuffle(items, rng) {
         var rand = typeof rng === "function" ? rng : Math.random;
@@ -1080,7 +1273,7 @@
         return copy;
       }
 
-      // Shuffles questions and separates identical-term pairs so they don't appear back-to-back.
+      // Separate identical-term pairs so two questions on one vocabulary word never sit back-to-back.
       function shuffleInterleaved(questions, rng) {
         var copy = shuffle(questions, rng);
         var pass;
@@ -1202,6 +1395,7 @@
             QUIZ_ID: QUIZ_ID,
             STORAGE_KEY: STORAGE_KEY,
             QUESTION_BANK: QUESTION_BANK,
+            resolveTheme: resolveTheme,
             shuffleInterleaved: shuffleInterleaved,
             requeueItem: requeueItem,
             createEmptyProgress: createEmptyProgress,
@@ -1211,6 +1405,22 @@
           };
         }
         return;
+      }
+
+      function readStoredTheme() {
+        try {
+          return window.localStorage.getItem(THEME_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveStoredTheme(theme) {
+        try {
+          window.localStorage.setItem(THEME_KEY, theme);
+        } catch (err) {
+          // Ignore storage errors when localStorage is unavailable.
+        }
       }
 
       function loadProgress() {
@@ -1235,7 +1445,7 @@
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
         } catch (err) {
-          // Ignore storage errors (private mode or storage disabled).
+          // Ignore storage errors in private browsing or restricted contexts.
         }
       }
 
@@ -1264,10 +1474,13 @@
         lastAttemptItem: null,
         lastAttemptQueued: false,
         progress: loadProgress(),
-        resetArmed: false
+        resetArmed: false,
+        theme: "light"
       };
 
       var el = {
+        themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        emptyCard: document.getElementById("empty-card"),
         startCard: document.getElementById("start-card"),
         historyBanner: document.getElementById("history-banner"),
         modeMcBtn: document.getElementById("mode-mc-btn"),
@@ -1318,10 +1531,36 @@
         missedList: document.getElementById("missed-list")
       };
 
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        el.themeToggleBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        el.themeToggleBtn.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+      }
+
+      function initTheme() {
+        var prefersDark = typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
+
       function renderStartScreen() {
         var nowMs = Date.now();
-        var trickyIds = getTrickyQuestionIds(state.progress, QUESTION_BANK);
-        var when = formatLastPracticed(state.progress.lastPracticedAt, nowMs);
+        var trickyIds;
+        var when;
+
+        if (!Array.isArray(QUESTION_BANK) || QUESTION_BANK.length === 0) {
+          el.emptyCard.classList.remove("hidden");
+          el.startCard.classList.add("hidden");
+          el.statusCard.classList.add("hidden");
+          el.quizCard.classList.add("hidden");
+          el.summaryCard.classList.add("hidden");
+          return;
+        }
+
+        el.emptyCard.classList.add("hidden");
+        trickyIds = getTrickyQuestionIds(state.progress, QUESTION_BANK);
+        when = formatLastPracticed(state.progress.lastPracticedAt, nowMs);
 
         state.resetArmed = false;
         el.resetProgressBtn.classList.remove("is-armed");
@@ -1344,7 +1583,7 @@
               (trickyIds.length === 1 ? "question" : "questions") + " ready for review";
           } else {
             el.historyBanner.classList.add("is-clear");
-            el.historyBanner.textContent = when + " \u00b7 All 20 questions mastered solo!";
+            el.historyBanner.textContent = when + " \u00b7 All 20 questions mastered solo.";
           }
           el.resetProgressBtn.classList.remove("hidden");
         } else {
@@ -1371,6 +1610,10 @@
       }
 
       function startRound(questions, isSmartReview) {
+        if (!Array.isArray(questions) || questions.length === 0) {
+          renderStartScreen();
+          return;
+        }
         state.isSmartReview = Boolean(isSmartReview);
         state.queue = shuffleInterleaved(questions);
         state.index = 0;
@@ -1416,7 +1659,6 @@
 
         el.questionText.textContent = item.stem;
 
-        // Reset 2-step hints
         el.hintBtn.disabled = false;
         el.hintBtn.textContent = "Hint 1 (Gentle Nudge)";
         el.hintBtn.setAttribute("aria-expanded", "false");
@@ -1426,15 +1668,13 @@
         el.hintLine1.textContent = "Hint 1: " + item.hints[0];
         el.hintLine2.textContent = "Hint 2: " + item.hints[1];
 
-        // Reset feedback and next button
         el.feedbackBox.classList.add("hidden");
         el.feedbackBox.classList.remove("is-correct", "is-hinted", "is-wrong");
         el.guessRow.classList.add("hidden");
         el.guessBtn.disabled = false;
-        el.guessBtn.textContent = "I guessed \u2014 practice this again";
+        el.guessBtn.textContent = "I guessed. Practice this again";
         el.nextBtn.classList.add("hidden");
 
-        // Render multiple choice buttons
         el.optionsList.textContent = "";
         for (i = 0; i < state.currentOptions.length; i += 1) {
           (function (choiceText, letter) {
@@ -1461,7 +1701,6 @@
           }(state.currentOptions[i], LETTERS[i]));
         }
 
-        // Show mode-specific controls
         if (state.mode === "recall") {
           el.thinkBox.classList.add("hidden");
           el.optionsList.classList.add("hidden");
@@ -1551,19 +1790,19 @@
         el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
 
         if (outcome === "solo") {
-          el.feedbackTitle.textContent = "Nice job! That's " + item.answer + ".";
+          el.feedbackTitle.textContent = "Nice job. That's " + item.answer + ".";
           el.feedbackBody.textContent = item.rationale;
           el.feedbackBox.classList.add("is-correct");
           el.guessRow.classList.remove("hidden");
         } else if (outcome === "hinted") {
-          el.feedbackTitle.textContent = "Nice \u2014 you got " + item.answer + " with a hint!";
+          el.feedbackTitle.textContent = "Got " + item.answer + " with a hint.";
           el.feedbackBody.textContent = item.rationale + (requeued
             ? " We'll bring this back in a few questions so you can nail it solo."
             : "");
           el.feedbackBox.classList.add("is-hinted");
           el.guessRow.classList.add("hidden");
         } else {
-          el.feedbackTitle.textContent = "Not quite \u2014 the right answer is " + item.answer + ".";
+          el.feedbackTitle.textContent = "Not quite. The right answer is " + item.answer + ".";
           el.feedbackBody.textContent = item.rationale + (requeued
             ? " We'll bring this back in a few questions for another try."
             : "");
@@ -1598,17 +1837,17 @@
         el.guessRow.classList.add("hidden");
 
         if (outcome === "solo") {
-          el.feedbackTitle.textContent = "Locked in! Marked as mastered solo.";
+          el.feedbackTitle.textContent = "Locked in. Marked as mastered solo.";
           el.feedbackBody.textContent = "Active recall without choices builds strong long-term memory.";
           el.feedbackBox.classList.add("is-correct");
         } else if (outcome === "hinted") {
-          el.feedbackTitle.textContent = "Good recall with a hint!";
+          el.feedbackTitle.textContent = "Good recall with a hint.";
           el.feedbackBody.textContent = requeued
             ? "We'll bring this back in a few questions so you can try recalling it without a hint."
             : "Keep this on your review list for next session.";
           el.feedbackBox.classList.add("is-hinted");
         } else {
-          el.feedbackTitle.textContent = "No worries \u2014 glad you flagged it!";
+          el.feedbackTitle.textContent = "Flagged for practice.";
           el.feedbackBody.textContent = requeued
             ? "We'll bring this back in a few questions so you get another fresh try."
             : "It's saved on your review list for your next short session.";
@@ -1647,7 +1886,7 @@
           el.tryRecallBtn.classList.toggle("hidden", state.mode === "recall");
         } else {
           el.summaryMessage.textContent =
-            "Solid practice! " + trickyItems.length +
+            "Solid practice. " + trickyItems.length +
             (trickyItems.length === 1 ? " item still needs" : " items still need") +
             " another solo try (saved for your next Quick Smart Review too).";
           el.retryMissedBtn.classList.remove("hidden");
@@ -1674,7 +1913,12 @@
         }
       }
 
-      // Event listeners
+      el.themeToggleBtn.addEventListener("click", function () {
+        var next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        saveStoredTheme(next);
+      });
+
       el.modeMcBtn.addEventListener("click", function () {
         state.mode = "mc";
         renderStartScreen();
@@ -1789,7 +2033,7 @@
         el.guessBtn.textContent = "Added back for another try";
         el.feedbackBox.classList.remove("is-correct");
         el.feedbackBox.classList.add("is-hinted");
-        el.feedbackTitle.textContent = "Good catch \u2014 flagged to practice again.";
+        el.feedbackTitle.textContent = "Good catch. Flagged to practice again.";
         el.feedbackBody.textContent = state.lastAttemptQueued
           ? item.rationale + " We'll bring this back in a few questions so you can confirm you know it."
           : item.rationale;
@@ -1825,6 +2069,7 @@
         renderStartScreen();
       });
 
+      initTheme();
       renderStartScreen();
     }());
   </script>
