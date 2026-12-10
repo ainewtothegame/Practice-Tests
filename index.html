@@ -10,11 +10,14 @@
       --bg: #f6f4ef;
       --surface: #ffffff;
       --surface-subtle: #efebe2;
+      --surface-active: #e2dcd0;
       --text: #1c1917;
       --text-muted: #57534e;
       --border: #d6d3cd;
+      --control-border: #78716c;
       --accent: #b45309;
       --accent-hover: #92400e;
+      --accent-active: #78350f;
       --accent-fg: #ffffff;
       --accent-soft: #fef3c7;
       --ok-bg: #ecfdf5;
@@ -26,21 +29,26 @@
       --hint-bg: #eff6ff;
       --hint-border: #1d4ed8;
       --hint-text: #1e3a8a;
-      --radius: 14px;
-      --shadow: 0 6px 22px rgba(28, 25, 23, 0.08);
+      --radius-tag: 6px;
+      --radius-control: 10px;
+      --radius-card: 14px;
+      --shadow-focal: 0 8px 24px rgba(28, 25, 23, 0.08);
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #161412;
         --surface: #221f1c;
         --surface-subtle: #2d2925;
+        --surface-active: #3a352f;
         --text: #f5f5f4;
         --text-muted: #c7c2bc;
         --border: #44403c;
+        --control-border: #8f8880;
         --accent: #f59e0b;
         --accent-hover: #fbbf24;
-        --accent-fg: #1c1917;
+        --accent-active: #d97706;
+        --accent-fg: #161412;
         --accent-soft: #3b2d12;
         --ok-bg: #0f2e24;
         --ok-border: #34d399;
@@ -51,8 +59,34 @@
         --hint-bg: #172554;
         --hint-border: #60a5fa;
         --hint-text: #dbeafe;
-        --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+        --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
       }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #161412;
+      --surface: #221f1c;
+      --surface-subtle: #2d2925;
+      --surface-active: #3a352f;
+      --text: #f5f5f4;
+      --text-muted: #c7c2bc;
+      --border: #44403c;
+      --control-border: #8f8880;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-active: #d97706;
+      --accent-fg: #161412;
+      --accent-soft: #3b2d12;
+      --ok-bg: #0f2e24;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --bad-bg: #361717;
+      --bad-border: #f87171;
+      --bad-text: #fecaca;
+      --hint-bg: #172554;
+      --hint-border: #60a5fa;
+      --hint-text: #dbeafe;
+      --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
     }
 
     * {
@@ -72,6 +106,48 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    a[href],
+    button,
+    label[for] {
+      cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    main:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
     .app {
       width: 100%;
       max-width: 680px;
@@ -85,16 +161,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .header-text {
       min-width: 0;
     }
 
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .title {
       margin: 0 0 2px;
-      font-size: clamp(1.45rem, 4.8vw, 1.85rem);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: clamp(1.5rem, 4.8vw, 1.95rem);
       line-height: 1.2;
       letter-spacing: -0.01em;
     }
@@ -105,55 +188,52 @@
       color: var(--text-muted);
     }
 
-    button,
-    a {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .btn-refresh {
-      min-height: 48px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
+    .btn-refresh,
+    .theme-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-refresh:hover:not(:disabled) {
+    .btn-refresh:hover:not(:disabled),
+    .theme-btn:hover {
       background: var(--surface-subtle);
       border-color: var(--accent);
     }
 
+    .btn-refresh:active:not(:disabled),
+    .theme-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
     .btn-refresh:disabled {
       opacity: 0.7;
-      cursor: wait;
     }
 
     .search-wrap {
       margin-bottom: 14px;
     }
 
+    .search-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
     .search-input {
       width: 100%;
       min-height: 48px;
       padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
@@ -170,15 +250,19 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-card);
       padding: 16px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-focal);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .test-meta {
@@ -204,10 +288,10 @@
       display: inline-block;
       margin: 8px 0 0;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-tag);
       font-size: 0.82rem;
       font-weight: 700;
-      border: 1px solid var(--border);
+      border: 1px solid var(--control-border);
       background: var(--surface-subtle);
       color: var(--text);
     }
@@ -240,7 +324,7 @@
     .btn-secondary {
       min-height: 48px;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       font-size: 1rem;
       font-weight: 700;
       display: inline-flex;
@@ -248,7 +332,6 @@
       justify-content: center;
       text-decoration: none;
       flex: 1 1 180px;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .btn-primary {
@@ -257,19 +340,30 @@
       color: var(--accent-fg);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
 
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      border-color: var(--accent-active);
+      transform: translateY(1px);
+    }
+
     .btn-secondary {
-      border: 2px solid var(--border);
+      border: 2px solid var(--control-border);
       background: var(--surface-subtle);
       color: var(--text);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--accent);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
     }
 
     .btn-secondary.is-copied {
@@ -281,9 +375,8 @@
     .state-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-control);
       padding: 20px 16px;
-      box-shadow: var(--shadow);
     }
 
     .state-card.is-error {
@@ -307,63 +400,8 @@
       margin-bottom: 0;
     }
 
-    .skeleton-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .skeleton-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .skeleton-bar {
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      animation: pulse 1.4s ease-in-out infinite;
-    }
-
-    .skeleton-title {
-      height: 22px;
-      width: 68%;
-      margin-bottom: 8px;
-    }
-
-    .skeleton-sub {
-      height: 14px;
-      width: 44%;
-      margin-bottom: 14px;
-    }
-
-    .skeleton-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .skeleton-btn {
-      height: 48px;
-      flex: 1 1 180px;
-      border-radius: 12px;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .skeleton-bar {
-        animation: none;
-      }
-    }
-
     .footer {
-      margin-top: 20px;
+      margin-top: 24px;
       text-align: center;
       font-size: 0.875rem;
       color: var(--text-muted);
@@ -381,50 +419,88 @@
       border: 0;
     }
 
+    @media (min-width: 768px) {
+      .app {
+        max-width: 880px;
+        padding: 24px 20px 48px;
+      }
+
+      .test-list.is-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-refresh,
+      .theme-btn,
+      .btn-primary,
+      .btn-secondary {
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-refresh,
+      .theme-btn,
+      .btn-primary,
+      .btn-secondary {
+        transition: none;
+      }
+
+      a:active,
+      button:active,
+      button:active:not(:disabled) {
+        transform: none;
+      }
+    }
+
     [hidden] {
       display: none !important;
     }
   </style>
 </head>
 <body>
-  <main class="app">
+  <a class="skip-link" href="#main-content">Skip to tests</a>
+
+  <div class="app">
     <header class="header">
       <div class="header-text">
         <h1 class="title">Practice Tests</h1>
         <p class="subtitle">Tap a test to start, or copy a link to share.</p>
       </div>
-      <button id="refresh-btn" type="button" class="btn-refresh">Refresh</button>
+      <div class="header-actions">
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">Dark theme</button>
+        <button id="refresh-btn" type="button" class="btn-refresh">Refresh</button>
+      </div>
     </header>
 
-    <div id="search-wrap" class="search-wrap" hidden>
-      <input
-        id="search-input"
-        class="search-input"
-        type="search"
-        placeholder="Filter tests by name..."
-        aria-label="Filter tests"
-      >
-    </div>
-
-    <div id="status-region" aria-live="polite" class="sr-only"></div>
-
-    <section id="content-area" aria-label="Available practice tests">
-      <div class="skeleton-list" role="status" aria-busy="true" aria-label="Loading tests">
-        <div class="skeleton-card" aria-hidden="true">
-          <div class="skeleton-bar skeleton-title"></div>
-          <div class="skeleton-bar skeleton-sub"></div>
-          <div class="skeleton-btns">
-            <div class="skeleton-bar skeleton-btn"></div>
-            <div class="skeleton-bar skeleton-btn"></div>
-          </div>
-        </div>
+    <main id="main-content" tabindex="-1">
+      <div id="search-wrap" class="search-wrap" hidden>
+        <label class="search-label" for="search-input">Filter tests</label>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Type a test name or topic..."
+        >
       </div>
-    </section>
+
+      <div id="status-region" aria-live="polite" class="sr-only"></div>
+
+      <section id="content-area" aria-label="Available practice tests">
+        <div class="state-card" role="status" aria-busy="true">
+          <h2 class="state-title">Loading practice tests...</h2>
+          <p class="state-body">Checking the repository for available tests.</p>
+        </div>
+      </section>
+    </main>
 
     <footer class="footer">
       Newly uploaded tests appear here within ~1 minute.
     </footer>
-  </main>
+  </div>
 
   <script>
     (function () {
@@ -433,8 +509,16 @@
       var DEFAULT_OWNER = 'ainewtothegame';
       var DEFAULT_REPO = 'Practice-Tests';
       var DEFAULT_BRANCH = 'main';
+      var THEME_KEY = 'practice-tests:theme';
       var MAX_TITLE_FETCHES = 30;
       var FILTER_THRESHOLD = 6;
+
+      function resolveTheme(storedTheme, prefersDark) {
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+          return storedTheme;
+        }
+        return prefersDark ? 'dark' : 'light';
+      }
 
       function getSiteBaseUrl(href) {
         var url = new URL(href);
@@ -566,6 +650,7 @@
       if (typeof window === 'undefined' || typeof document === 'undefined') {
         if (typeof module !== 'undefined' && module.exports) {
           module.exports = {
+            resolveTheme: resolveTheme,
             getSiteBaseUrl: getSiteBaseUrl,
             encodePathSegment: encodePathSegment,
             buildTestUrl: buildTestUrl,
@@ -581,6 +666,7 @@
 
       var contentArea = document.getElementById('content-area');
       var refreshBtn = document.getElementById('refresh-btn');
+      var themeToggleBtn = document.getElementById('theme-toggle-btn');
       var searchWrap = document.getElementById('search-wrap');
       var searchInput = document.getElementById('search-input');
       var statusRegion = document.getElementById('status-region');
@@ -588,6 +674,36 @@
       var siteBaseUrl = getSiteBaseUrl(window.location.href);
       var allItems = [];
       var loadGeneration = 0;
+      var currentTheme = 'light';
+
+      function readStoredTheme() {
+        try {
+          return window.localStorage.getItem(THEME_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveStoredTheme(theme) {
+        try {
+          window.localStorage.setItem(THEME_KEY, theme);
+        } catch (err) {
+          // Ignore storage errors when localStorage is unavailable.
+        }
+      }
+
+      function applyTheme(theme) {
+        currentTheme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        themeToggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        themeToggleBtn.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+      }
+
+      function initTheme() {
+        var prefersDark = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
 
       function announce(message) {
         statusRegion.textContent = '';
@@ -596,24 +712,13 @@
         }, 20);
       }
 
-      function renderLoading() {
-        contentArea.innerHTML =
-          '<div class="skeleton-list" role="status" aria-busy="true" aria-label="Loading tests">' +
-            '<div class="skeleton-card" aria-hidden="true">' +
-              '<div class="skeleton-bar skeleton-title"></div>' +
-              '<div class="skeleton-bar skeleton-sub"></div>' +
-              '<div class="skeleton-btns">' +
-                '<div class="skeleton-bar skeleton-btn"></div>' +
-                '<div class="skeleton-bar skeleton-btn"></div>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-      }
-
       function renderStateCard(title, body, opts) {
         var box = document.createElement('div');
         box.className = 'state-card' + (opts && opts.isError ? ' is-error' : '');
         box.setAttribute('role', opts && opts.isError ? 'alert' : 'status');
+        if (opts && opts.isBusy) {
+          box.setAttribute('aria-busy', 'true');
+        }
 
         var h = document.createElement('h2');
         h.className = 'state-title';
@@ -637,6 +742,14 @@
         }
 
         contentArea.replaceChildren(box);
+      }
+
+      function renderLoading() {
+        renderStateCard(
+          'Loading practice tests...',
+          'Checking the repository for available tests.',
+          { isBusy: true }
+        );
       }
 
       function fallbackCopyText(text) {
@@ -730,7 +843,7 @@
 
         var nowMs = Date.now();
         var list = document.createElement('ul');
-        list.className = 'test-list';
+        list.className = 'test-list' + (visible.length >= 2 ? ' is-grid' : '');
         list.setAttribute('role', 'list');
 
         visible.forEach(function (item) {
@@ -871,6 +984,7 @@
         var generation = loadGeneration + 1;
         loadGeneration = generation;
         refreshBtn.disabled = true;
+        refreshBtn.textContent = 'Refreshing...';
         renderLoading();
 
         try {
@@ -903,9 +1017,16 @@
         } finally {
           if (generation === loadGeneration) {
             refreshBtn.disabled = false;
+            refreshBtn.textContent = 'Refresh';
           }
         }
       }
+
+      themeToggleBtn.addEventListener('click', function () {
+        var next = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        saveStoredTheme(next);
+      });
 
       refreshBtn.addEventListener('click', function () {
         loadTests(true);
@@ -927,6 +1048,7 @@
         }
       });
 
+      initTheme();
       loadTests(false);
     })();
   </script>
