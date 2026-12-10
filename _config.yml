@@ -1,7 +1,9 @@
 exclude:
   - README.md
   - AGENTS.md
+  - DESIGN.md
   - skills
+  - anti-slop
   - Gemfile
   - Gemfile.lock
   - node_modules
