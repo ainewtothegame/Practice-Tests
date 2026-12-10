@@ -106,7 +106,7 @@ Before writing any UI, copy, or comments for a new quiz, load `DESIGN.md` and ru
 2. **Build the single-file `.html` quiz:** Put it at the repo root (or subject folder if requested) with a clean hyphenated filename, following `DESIGN.md` and `haileys-volcano-rock-quiz.html` as template and exporting pure helpers when `typeof module !== 'undefined' && module.exports` for Node verification.
 3. **Verify locally & run the Antislop Delivery Gate:**
    - Run `rg -n "<link\b|<script[^>]+src=|<img[^>]+src=|https?://" <quiz-file>.html` and confirm **zero matches**.
-   - Run `rg -n "—|&mdash;|\\\\u2014" <quiz-file>.html` and confirm **zero matches**.
+   - Run `rg -nP "\x{2014}|&mdash;|\\\\u2014" <quiz-file>.html` and confirm **zero matches**.
    - Extract the inline `<script>` and run `node --check` plus Node unit checks confirming all questions have 3 to 4 options including `answer`, 2 non-empty `hints`, `rationale`, and valid helper logic.
    - Verify contrast pairs (if customized from `DESIGN.md`) via `contrast-check.py`.
    - Run an interactive browser click-through (using the `browser` subagent when available) covering controls, theme toggle, keyboard navigation, and mobile/desktop widths, and complete the full 4-block **antislop Delivery Gate** report.
