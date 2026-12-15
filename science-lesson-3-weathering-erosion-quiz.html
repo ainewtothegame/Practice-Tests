@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Weathering &amp; Erosion Quiz</title>
+  <meta name="theme-color" id="theme-color-meta" content="#f6f4ef">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = window.localStorage.getItem("practice-tests:theme");
+      } catch (err) {
+        saved = null;
+      }
+      var prefersDark = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.getElementById("theme-color-meta");
+      if (meta) {
+        meta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efebe2;
+      --surface-active: #e2dcd0;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #d6d3cd;
+      --control-border: #78716c;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-active: #78350f;
+      --accent-fg: #ffffff;
+      --accent-soft: #fef3c7;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --ok-text: #065f46;
+      --ok-badge-fg: #ffffff;
+      --bad-bg: #fef2f2;
+      --bad-border: #b91c1c;
+      --bad-text: #991b1b;
+      --bad-badge-fg: #ffffff;
+      --hint-bg: #eff6ff;
+      --hint-border: #1d4ed8;
+      --hint-text: #1e3a8a;
+      --radius-tag: 6px;
+      --radius-control: 10px;
+      --radius-card: 14px;
+      --shadow-focal: 0 8px 24px rgba(28, 25, 23, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #161412;
+        --surface: #221f1c;
+        --surface-subtle: #2d2925;
+        --surface-active: #3a352f;
+        --text: #f5f5f4;
+        --text-muted: #c7c2bc;
+        --border: #44403c;
+        --control-border: #8f8880;
+        --accent: #f59e0b;
+        --accent-hover: #fbbf24;
+        --accent-active: #d97706;
+        --accent-fg: #161412;
+        --accent-soft: #3b2d12;
+        --ok-bg: #0f2e24;
+        --ok-border: #34d399;
+        --ok-text: #a7f3d0;
+        --ok-badge-fg: #161412;
+        --bad-bg: #361717;
+        --bad-border: #f87171;
+        --bad-text: #fecaca;
+        --bad-badge-fg: #161412;
+        --hint-bg: #172554;
+        --hint-border: #60a5fa;
+        --hint-text: #dbeafe;
+        --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161412;
+      --surface: #221f1c;
+      --surface-subtle: #2d2925;
+      --surface-active: #3a352f;
+      --text: #f5f5f4;
+      --text-muted: #c7c2bc;
+      --border: #44403c;
+      --control-border: #8f8880;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-active: #d97706;
+      --accent-fg: #161412;
+      --accent-soft: #3b2d12;
+      --ok-bg: #0f2e24;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --ok-badge-fg: #161412;
+      --bad-bg: #361717;
+      --bad-border: #f87171;
+      --bad-text: #fecaca;
+      --bad-badge-fg: #161412;
+      --hint-bg: #172554;
+      --hint-border: #60a5fa;
+      --hint-text: #dbeafe;
+      --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a[href],
+    button,
+    label[for],
+    label:has(> input[type="checkbox"]),
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    main:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    .site-header {
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link,
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .theme-switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 2px solid var(--control-border);
+    }
+
+    .theme-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-switch {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-thumb {
+      background: var(--accent-fg);
+      transform: translateX(14px);
+    }
+
+    .back-link:hover,
+    .theme-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .back-link:active,
+    .theme-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .title {
+      margin: 0 0 4px;
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: clamp(1.4rem, 4.6vw, 1.85rem);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .status-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .round-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-tag);
+      background: var(--accent-soft);
+      border: 1px solid var(--control-border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-menu-sm {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-menu-sm:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-menu-sm:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-tag);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-tag);
+      background: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-card);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-focal);
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .history-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .history-banner.is-clear {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      min-height: 64px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mode-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .mode-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .toggle-row {
+      margin-bottom: 16px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 2px solid var(--control-border);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .toggle-label:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .reset-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-text-danger {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-control);
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-text-danger:hover,
+    .btn-text-danger.is-armed {
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .btn-text-danger:active {
+      transform: translateY(1px);
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      font-size: clamp(1.1rem, 3.8vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .hint-row {
+      margin-bottom: 14px;
+    }
+
+    .btn-hint {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--hint-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .btn-hint:hover:not(:disabled) {
+      background: var(--hint-bg);
+    }
+
+    .btn-hint:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-hint:disabled {
+      opacity: 0.65;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--hint-border);
+      background: var(--hint-bg);
+      color: var(--hint-text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-line {
+      margin: 0;
+    }
+
+    .hint-note {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      opacity: 0.92;
+    }
+
+    .think-box,
+    .recall-box {
+      padding: 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .think-prompt {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .recall-answer-card {
+      padding: 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .recall-answer-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .recall-answer-body {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow-wrap: break-word;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .option-btn:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .option-letter {
+      flex: 0 0 auto;
+      min-width: 28px;
+      height: 28px;
+      border-radius: var(--radius-tag);
+      background: var(--surface-subtle);
+      border: 1px solid var(--control-border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .option-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--ok-border);
+      border-color: var(--ok-border);
+      color: var(--ok-badge-fg);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--bad-border);
+      border-color: var(--bad-border);
+      color: var(--bad-badge-fg);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+    }
+
+    .feedback.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.is-hinted {
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    .feedback.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .feedback-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .feedback-body {
+      margin: 0;
+    }
+
+    .guess-row {
+      margin-top: 12px;
+    }
+
+    .btn-guess {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--ok-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .btn-guess:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-guess:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-guess:disabled {
+      opacity: 0.85;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: var(--radius-control);
+      font-size: 1rem;
+      font-weight: 700;
+      flex: 1 1 200px;
+    }
+
+    .btn-primary {
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      border-color: var(--accent-active);
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--control-border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.7;
+    }
+
+    .score-big {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 5.5vw, 2rem);
+      font-weight: 800;
+    }
+
+    .spaced-tip {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .missed-heading {
+      margin: 18px 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .missed-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .missed-item {
+      padding: 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .missed-term {
+      font-weight: 800;
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-fill {
+        transition: width 0.25s ease;
+      }
+
+      .back-link,
+      .theme-btn,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-switch {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-thumb {
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill,
+      .back-link,
+      .theme-btn,
+      .theme-switch,
+      .theme-thumb,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: none;
+      }
+
+      a:active,
+      button:active,
+      button:active:not(:disabled) {
+        transform: none;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to quiz</a>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="top-bar">
+        <nav aria-label="Site navigation">
+          <a class="back-link" href="./">All Practice Tests</a>
+        </nav>
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">
+          <span class="theme-switch" aria-hidden="true"><span class="theme-thumb"></span></span>
+          <span>Dark mode</span>
+        </button>
+      </div>
+      <div id="theme-status" class="sr-only" aria-live="polite"></div>
+      <h1 class="title">Weathering &amp; Erosion Quiz</h1>
+      <p class="subtitle">Earth's Features &amp; Processes &bull; Lesson 3 Vocabulary (16 Questions)</p>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section id="empty-card" class="card hidden" role="status" aria-label="No questions available">
+        <h2 class="section-heading">No questions loaded yet</h2>
+        <p>Add questions to this quiz file, or return to the test list to pick another quiz.</p>
+      </section>
+
+      <section id="start-card" class="card" aria-label="Practice setup">
+        <div id="history-banner" class="history-banner hidden"></div>
+
+        <h2 class="section-heading">Choose how to practice</h2>
+        <div class="mode-grid" role="group" aria-label="Study mode">
+          <button id="mode-mc-btn" type="button" class="mode-btn" aria-pressed="true">
+            <span class="mode-title">Multiple Choice</span>
+            <span class="mode-desc">Best for Day 1 learning</span>
+          </button>
+          <button id="mode-recall-btn" type="button" class="mode-btn" aria-pressed="false">
+            <span class="mode-title">Recall Check</span>
+            <span class="mode-desc">Best for Days 2 to 3 memory check</span>
+          </button>
+        </div>
+
+        <div id="think-first-row" class="toggle-row">
+          <label class="toggle-label" for="think-first-toggle">
+            <input id="think-first-toggle" class="toggle-checkbox" type="checkbox" checked>
+            <span>Think first before showing choices (stronger memory)</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="start-smart-btn" type="button" class="btn-primary hidden"></button>
+          <button id="start-full-btn" type="button" class="btn-primary">Start Practice (All 16)</button>
+        </div>
+
+        <div class="reset-row">
+          <button id="reset-progress-btn" type="button" class="btn-text-danger hidden">Reset saved progress</button>
+        </div>
+      </section>
+
+      <section id="status-card" class="status-card hidden" aria-label="Quiz progress">
+        <div class="status-row">
+          <span id="progress-text">Solo mastered: 0 of 16</span>
+          <div class="status-right">
+            <span id="round-pill" class="round-pill">Think First &bull; MC</span>
+            <span id="remaining-text">Left: 16</span>
+            <button id="menu-btn" type="button" class="btn-menu-sm">Menu</button>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section id="quiz-card" class="card hidden" aria-live="polite">
+        <h2 id="question-text" class="question-text"></h2>
+
+        <div class="hint-row">
+          <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
+            Hint 1 (Gentle Nudge)
+          </button>
+          <div id="hint-box" class="hint-box hidden">
+            <p id="hint-line-1" class="hint-line hidden"></p>
+            <p id="hint-line-2" class="hint-line hidden"></p>
+            <p class="hint-note">Using a hint is totally fine. We'll bring this question back later so you can try it solo.</p>
+          </div>
+        </div>
+
+        <div id="think-box" class="think-box hidden">
+          <p class="think-prompt">Try recalling the answer in your head first, then tap below to check the choices.</p>
+          <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
+        </div>
+
+        <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
+
+        <div id="recall-box" class="recall-box hidden">
+          <button id="reveal-answer-btn" type="button" class="btn-primary">Reveal Answer</button>
+          <div id="recall-answer-wrap" class="hidden">
+            <div class="recall-answer-card">
+              <p id="recall-answer-title" class="recall-answer-title"></p>
+              <p id="recall-answer-body" class="recall-answer-body"></p>
+            </div>
+            <div class="actions">
+              <button id="recall-knew-btn" type="button" class="btn-primary">I knew it</button>
+              <button id="recall-again-btn" type="button" class="btn-secondary">Practice again</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback-box" class="feedback hidden">
+          <p id="feedback-title" class="feedback-title"></p>
+          <p id="feedback-body" class="feedback-body"></p>
+          <div id="guess-row" class="guess-row hidden">
+            <button id="guess-btn" type="button" class="btn-guess">I guessed. Practice this again</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="next-btn" type="button" class="btn-primary hidden">Next Question</button>
+        </div>
+      </section>
+
+      <section id="summary-card" class="card hidden" aria-live="polite">
+        <h2 class="section-heading">Round summary</h2>
+        <p id="summary-score" class="score-big"></p>
+        <p id="summary-message"></p>
+
+        <div class="spaced-tip">
+          <strong>Spaced practice tip:</strong> Come back in 1 to 2 days for a quick Smart Review, or try <strong>Recall Check</strong> mode to test yourself without seeing choices.
+        </div>
+
+        <div class="actions">
+          <button id="retry-missed-btn" type="button" class="btn-primary hidden">Retry Tricky Items</button>
+          <button id="try-recall-btn" type="button" class="btn-primary hidden">Try Recall Check Mode</button>
+          <button id="back-menu-btn" type="button" class="btn-secondary">Back to Start</button>
+        </div>
+
+        <div id="missed-section" class="hidden">
+          <h3 class="missed-heading">Terms to keep practicing</h3>
+          <ul id="missed-list" class="missed-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Progress stays on this device.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var QUIZ_ID = "science-lesson-3-weathering-erosion-quiz.html";
+      var STORAGE_KEY = "practice-tests:v1:" + QUIZ_ID;
+      var THEME_KEY = "practice-tests:theme";
+      var LETTERS = ["A", "B", "C", "D"];
+      var REQUEUE_SPACING = 3;
+      var MAX_ROUND_RETRIES = 2;
+
+      var QUESTION_BANK = [
+        {
+          id: 1,
+          term: "Mountain",
+          stem: "A hiker climbs a tall landform with very steep sides that rises high above the land around it. Which word names that landform?",
+          options: ["Mountain", "Weathering", "Erosion", "Model"],
+          answer: "Mountain",
+          hints: [
+            "Think of a tall landform with steep sides.",
+            "It is the landform itself, not the process that breaks it down or moves pieces away."
+          ],
+          rationale: "A mountain is a high area of land with steep sides. Weathering breaks rocks apart and erosion moves the pieces, so neither names the tall landform itself."
+        },
+        {
+          id: 2,
+          term: "Mountain",
+          stem: "Lena says she will visit in summer because the weather is warm and dry. Which part of her sentence uses the everyday word, not the science word from this lesson?",
+          options: ["Summer", "Mountain", "Weathering", "Steep"],
+          answer: "Weathering",
+          hints: [
+            "The science word in this lesson is about breaking rock apart.",
+            "In the sentence it points to warm and dry days, which is a different everyday meaning."
+          ],
+          rationale: "Weathering in this lesson means breaking rocks into smaller pieces. Its everyday meaning is about rain, wind, and temperature, so the word used for the warm, dry day is weathering in that everyday sense."
+        },
+        {
+          id: 3,
+          term: "Weathering",
+          stem: "Rain and wind slowly crack a big rock into smaller pieces, but the pieces stay in the same place. What process is happening?",
+          options: ["Weathering", "Erosion", "Freeze", "Mountain"],
+          answer: "Weathering",
+          hints: [
+            "Focus on breaking into smaller pieces where the rock sits.",
+            "Erosion is the moving part. This stem only describes the breaking, not the moving."
+          ],
+          rationale: "Weathering is the process of breaking rocks into smaller pieces. Erosion happens when those tiny bits are moved to another place, so cracking in place is weathering."
+        },
+        {
+          id: 4,
+          term: "Weathering",
+          stem: "A sidewalk crack gets wider each year as rain soaks in and the weather changes. Which process is breaking the concrete into smaller pieces?",
+          options: ["Weathering", "Erosion", "Experiment", "Freeze"],
+          answer: "Weathering",
+          hints: [
+            "Ask what breaks the rock into smaller pieces first, before anything is carried away.",
+            "Moving pieces is a later step. The breaking itself is the key idea here."
+          ],
+          rationale: "Weathering breaks rocks and concrete into smaller pieces where they are. Erosion is the later moving of tiny bits by water, wind, ice, or gravity."
+        },
+        {
+          id: 5,
+          term: "Root Wedging",
+          stem: "A tree root grows into a tiny crack in a rock. As the root gets thicker, the rock splits apart. What is this called?",
+          options: ["Root Wedging", "Ice Wedging", "Weathering", "Freeze"],
+          answer: "Root Wedging",
+          hints: [
+            "The key clue is a growing root pushing rock apart.",
+            "Ice wedging needs freezing water. Here a root is doing the pushing."
+          ],
+          rationale: "Root wedging is when a growing root causes rock to break apart. Ice wedging uses freezing, expanding water instead of a root."
+        },
+        {
+          id: 6,
+          term: "Root Wedging",
+          stem: "Seedlings sprout in cracks in an old stone wall. Pushing roots slowly widen the cracks until stones loosen and fall. Which process fits best?",
+          options: ["Root Wedging", "Freeze", "Mountain", "Experiment"],
+          answer: "Root Wedging",
+          hints: [
+            "Look for roots growing and forcing the crack wider.",
+            "Freeze is water turning to ice. No ice is needed for roots to push stones apart."
+          ],
+          rationale: "Root wedging happens when growing roots push rock apart and loosen stones. Freeze only describes water turning into ice, and a mountain is just the landform."
+        },
+        {
+          id: 7,
+          term: "Freeze",
+          stem: "Water in a bottle is left outside overnight. In the morning the water has turned hard and solid. What happened to the water?",
+          options: ["Freeze", "Erosion", "Weathering", "Model"],
+          answer: "Freeze",
+          hints: [
+            "Notice the change from liquid water to solid ice.",
+            "It is a change of state, not rock breaking apart or moving."
+          ],
+          rationale: "Freeze means a liquid turns into a solid, such as water turning to ice. Weathering and erosion describe rock, so they do not fit a bottle of water changing state."
+        },
+        {
+          id: 8,
+          term: "Freeze",
+          stem: "Puddle water disappears on a sunny afternoon, and in January the same puddle sits hard and shiny like glass. Which word matches water becoming solid ice?",
+          options: ["Freeze", "Root Wedging", "Erosion", "Weathering"],
+          answer: "Freeze",
+          hints: [
+            "Think liquid to solid, like water to ice.",
+            "The other choices break or move rock. This one is about water changing state."
+          ],
+          rationale: "Freeze is when a liquid turns into a solid, such as water turning to ice. Root wedging, erosion, and weathering all involve breaking or moving rock."
+        },
+        {
+          id: 9,
+          term: "Ice Wedging",
+          stem: "Water fills a crack, freezes overnight, and expands. The ice pushes the crack wider until the rock breaks. What process is this?",
+          options: ["Ice Wedging", "Root Wedging", "Weathering", "Mountain"],
+          answer: "Ice Wedging",
+          hints: [
+            "The clue is water freezing and expanding inside the crack.",
+            "Root wedging uses a growing root. Here expanding ice does the pushing."
+          ],
+          rationale: "Ice wedging is when water freezing and expanding causes rock to break apart. Root wedging needs a growing root, so ice is the key clue here."
+        },
+        {
+          id: 10,
+          term: "Ice Wedging",
+          stem: "Each winter, water in a mountain crack freezes, grows bigger, and wedges the rock apart a little more. After many winters the cliff cracks wide. Which term fits?",
+          options: ["Ice Wedging", "Erosion", "Freeze", "Weathering"],
+          answer: "Ice Wedging",
+          hints: [
+            "Repeated freezing and expanding in a crack is the pattern to spot.",
+            "Freeze alone is just liquid to solid. The wedging action on the rock is the full term."
+          ],
+          rationale: "Ice wedging is water freezing and expanding in a crack until the rock breaks apart. Freeze names only the state change, while ice wedging names what the expanding ice does to the rock."
+        },
+        {
+          id: 11,
+          term: "Erosion",
+          stem: "A river carries tiny bits of rock downstream and drops them miles away. What process moved the bits from one place to another?",
+          options: ["Erosion", "Weathering", "Freeze", "Mountain"],
+          answer: "Erosion",
+          hints: [
+            "Focus on moving from one location to another.",
+            "Weathering breaks the rock. The carrying-away part that follows is the key idea."
+          ],
+          rationale: "Erosion is when tiny bits of rock are moved from one location to another by water, wind, ice, or gravity. Weathering only breaks the rock into pieces."
+        },
+        {
+          id: 12,
+          term: "Erosion",
+          stem: "Wind blows sand against a beach dune all summer, then a storm washes grains to a new spot along the shore. Which process moved the sand?",
+          options: ["Erosion", "Ice Wedging", "Root Wedging", "Weathering"],
+          answer: "Erosion",
+          hints: [
+            "Ask what moved the pieces to a different location.",
+            "Breaking apart is weathering. Carrying sand to a new spot is the moving process."
+          ],
+          rationale: "Erosion moves tiny bits of rock and sand from one place to another by water, wind, ice, or gravity. Wedging breaks rock apart, so it does not describe the sand being carried away."
+        },
+        {
+          id: 13,
+          term: "Experiment",
+          stem: "Maya drops the same rock chunk in plain water, salty water, and ice water to see which breaks it fastest. What is she doing?",
+          options: ["Experiment", "Model", "Erosion", "Weathering"],
+          answer: "Experiment",
+          hints: [
+            "Look for a test done to discover new information about a question.",
+            "A model is a pretend object. Maya is running a test, not building a stand-in."
+          ],
+          rationale: "An experiment is a test used to discover new information about a question. A model is a pretend version of something, while Maya is testing real rock samples."
+        },
+        {
+          id: 14,
+          term: "Experiment",
+          stem: "To answer whether roots break rock faster than ice, Jamal sets up matching rock pieces and tests each one the same way. What is Jamal running?",
+          options: ["Experiment", "Model", "Mountain", "Freeze"],
+          answer: "Experiment",
+          hints: [
+            "Think of a fair test planned to answer a question.",
+            "He is not making a pretend rock. He is testing real pieces to learn something new."
+          ],
+          rationale: "An experiment is a test used to discover new information about a question. Comparing roots and ice in matching tests is an experiment, not a model."
+        },
+        {
+          id: 15,
+          term: "Model",
+          stem: "A real mountain is far too big for the classroom, so students build a small clay mountain to study its shape. What did they build?",
+          options: ["Model", "Experiment", "Erosion", "Weathering"],
+          answer: "Model",
+          hints: [
+            "Focus on the pretend, smaller version itself.",
+            "An experiment is the test. The clay copy stands in for the real thing."
+          ],
+          rationale: "A model is a pretend version scientists use when the real thing is too big, small, or complicated to work with. A small clay mountain stands in for a real mountain."
+        },
+        {
+          id: 16,
+          term: "Model",
+          stem: "To show how roots push a crack wider, a teacher uses a paper wedge and squeezes it slowly into a crack drawing. What kind of tool is this?",
+          options: ["Model", "Experiment", "Ice Wedging", "Freeze"],
+          answer: "Model",
+          hints: [
+            "It is a stand-in used to show an idea that is hard to see up close.",
+            "No real rock is being tested here. The drawing and wedge pretend to be the real crack."
+          ],
+          rationale: "A model is a pretend version used when the real thing is too big, small, or complicated. The paper wedge and drawing stand in for a real root and crack."
+        }
+      ];
+
+      function resolveTheme(storedTheme, prefersDark) {
+        if (storedTheme === "dark" || storedTheme === "light") {
+          return storedTheme;
+        }
+        return prefersDark ? "dark" : "light";
+      }
+
+      function shuffle(items, rng) {
+        var rand = typeof rng === "function" ? rng : Math.random;
+        var copy = items.slice();
+        var i;
+        var j;
+        var temp;
+        for (i = copy.length - 1; i > 0; i -= 1) {
+          j = Math.floor(rand() * (i + 1));
+          temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      // Separate identical-term pairs so two questions on one vocabulary word never sit back-to-back.
+      function shuffleInterleaved(questions, rng) {
+        var copy = shuffle(questions, rng);
+        var pass;
+        var i;
+        var j;
+        var swapped;
+        var candidateOk;
+        var tmp;
+
+        for (pass = 0; pass < 3; pass += 1) {
+          swapped = false;
+          for (i = 1; i < copy.length; i += 1) {
+            if (copy[i].term !== copy[i - 1].term) continue;
+            for (j = 0; j < copy.length; j += 1) {
+              if (j === i || j === i - 1) continue;
+              if (copy[j].term === copy[i].term) continue;
+              candidateOk =
+                (j === 0 || copy[j - 1].term !== copy[i].term) &&
+                (j === copy.length - 1 || copy[j + 1].term !== copy[i].term) &&
+                (i + 1 >= copy.length || copy[i + 1].term !== copy[j].term);
+              if (candidateOk) {
+                tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+                swapped = true;
+                break;
+              }
+            }
+          }
+          if (!swapped) break;
+        }
+        return copy;
+      }
+
+      function requeueItem(queue, currentIndex, item, spacing) {
+        var gap = typeof spacing === "number" ? spacing : REQUEUE_SPACING;
+        var copy = queue.slice();
+        var insertAt = Math.min(copy.length, currentIndex + 1 + gap);
+        copy.splice(insertAt, 0, item);
+        return copy;
+      }
+
+      function createEmptyProgress(totalQuestions) {
+        return {
+          v: 1,
+          lastPracticedAt: null,
+          sessionsCompleted: 0,
+          totalQuestions: totalQuestions,
+          items: {}
+        };
+      }
+
+      function recordOutcome(progress, item, outcome, nowMs) {
+        var next = progress && typeof progress === "object"
+          ? progress
+          : createEmptyProgress(QUESTION_BANK.length);
+        var key = String(item.id);
+        var existing;
+
+        next.v = 1;
+        next.totalQuestions = next.totalQuestions || QUESTION_BANK.length;
+        if (!next.items || typeof next.items !== "object") {
+          next.items = {};
+        }
+
+        existing = next.items[key] || {
+          term: item.term,
+          masteredCount: 0,
+          needsReview: false,
+          lastOutcome: null,
+          lastSeenAt: null
+        };
+
+        existing.term = item.term;
+        existing.lastOutcome = outcome;
+        existing.lastSeenAt = nowMs;
+        if (outcome === "solo") {
+          existing.masteredCount = (existing.masteredCount || 0) + 1;
+          existing.needsReview = false;
+        } else {
+          existing.needsReview = true;
+        }
+
+        next.items[key] = existing;
+        next.lastPracticedAt = nowMs;
+        return next;
+      }
+
+      function getTrickyQuestionIds(progress, bank) {
+        var itemsMap = progress && progress.items ? progress.items : {};
+        var ids = [];
+        var i;
+        var entry;
+        for (i = 0; i < bank.length; i += 1) {
+          entry = itemsMap[String(bank[i].id)];
+          if (entry && entry.needsReview === true) {
+            ids.push(bank[i].id);
+          }
+        }
+        return ids;
+      }
+
+      function formatLastPracticed(lastPracticedAt, nowMs) {
+        var hours;
+        var days;
+        if (typeof lastPracticedAt !== "number" || !isFinite(lastPracticedAt)) {
+          return "";
+        }
+        hours = Math.max(0, (nowMs - lastPracticedAt) / 3600000);
+        if (hours < 20) return "Practiced today";
+        if (hours < 44) return "Practiced yesterday";
+        days = Math.round(hours / 24);
+        return "Practiced " + days + " days ago";
+      }
+
+      if (typeof window === "undefined" || typeof document === "undefined") {
+        if (typeof module !== "undefined" && module.exports) {
+          module.exports = {
+            QUIZ_ID: QUIZ_ID,
+            STORAGE_KEY: STORAGE_KEY,
+            QUESTION_BANK: QUESTION_BANK,
+            resolveTheme: resolveTheme,
+            shuffleInterleaved: shuffleInterleaved,
+            requeueItem: requeueItem,
+            createEmptyProgress: createEmptyProgress,
+            recordOutcome: recordOutcome,
+            getTrickyQuestionIds: getTrickyQuestionIds,
+            formatLastPracticed: formatLastPracticed
+          };
+        }
+        return;
+      }
+
+      function readStoredTheme() {
+        try {
+          return window.localStorage.getItem(THEME_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveStoredTheme(theme) {
+        try {
+          window.localStorage.setItem(THEME_KEY, theme);
+        } catch (err) {
+          // Ignore storage errors when localStorage is unavailable.
+        }
+      }
+
+      function loadProgress() {
+        var raw;
+        var parsed;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyProgress(QUESTION_BANK.length);
+          parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.items) {
+            return createEmptyProgress(QUESTION_BANK.length);
+          }
+          parsed.v = 1;
+          parsed.totalQuestions = QUESTION_BANK.length;
+          return parsed;
+        } catch (err) {
+          return createEmptyProgress(QUESTION_BANK.length);
+        }
+      }
+
+      function saveProgress(progress) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (err) {
+          // Ignore storage errors in private browsing or restricted contexts.
+        }
+      }
+
+      function clearSavedProgress() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage errors.
+        }
+      }
+
+      var state = {
+        mode: "mc",
+        thinkFirst: true,
+        isSmartReview: false,
+        queue: [],
+        index: 0,
+        uniqueTotal: 0,
+        soloIds: new Set(),
+        resolvedIds: new Set(),
+        stillTrickyMap: {},
+        retryCounts: {},
+        answered: false,
+        hintLevel: 0,
+        currentOptions: [],
+        lastAttemptItem: null,
+        lastAttemptQueued: false,
+        progress: loadProgress(),
+        resetArmed: false,
+        theme: "light"
+      };
+
+      var el = {
+        themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        themeColorMeta: document.getElementById("theme-color-meta"),
+        themeStatus: document.getElementById("theme-status"),
+        emptyCard: document.getElementById("empty-card"),
+        startCard: document.getElementById("start-card"),
+        historyBanner: document.getElementById("history-banner"),
+        modeMcBtn: document.getElementById("mode-mc-btn"),
+        modeRecallBtn: document.getElementById("mode-recall-btn"),
+        thinkFirstRow: document.getElementById("think-first-row"),
+        thinkFirstToggle: document.getElementById("think-first-toggle"),
+        startSmartBtn: document.getElementById("start-smart-btn"),
+        startFullBtn: document.getElementById("start-full-btn"),
+        resetProgressBtn: document.getElementById("reset-progress-btn"),
+
+        statusCard: document.getElementById("status-card"),
+        progressText: document.getElementById("progress-text"),
+        roundPill: document.getElementById("round-pill"),
+        remainingText: document.getElementById("remaining-text"),
+        menuBtn: document.getElementById("menu-btn"),
+        progressFill: document.getElementById("progress-fill"),
+
+        quizCard: document.getElementById("quiz-card"),
+        questionText: document.getElementById("question-text"),
+        hintBtn: document.getElementById("hint-btn"),
+        hintBox: document.getElementById("hint-box"),
+        hintLine1: document.getElementById("hint-line-1"),
+        hintLine2: document.getElementById("hint-line-2"),
+        thinkBox: document.getElementById("think-box"),
+        revealChoicesBtn: document.getElementById("reveal-choices-btn"),
+        optionsList: document.getElementById("options-list"),
+        recallBox: document.getElementById("recall-box"),
+        revealAnswerBtn: document.getElementById("reveal-answer-btn"),
+        recallAnswerWrap: document.getElementById("recall-answer-wrap"),
+        recallAnswerTitle: document.getElementById("recall-answer-title"),
+        recallAnswerBody: document.getElementById("recall-answer-body"),
+        recallKnewBtn: document.getElementById("recall-knew-btn"),
+        recallAgainBtn: document.getElementById("recall-again-btn"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackBody: document.getElementById("feedback-body"),
+        guessRow: document.getElementById("guess-row"),
+        guessBtn: document.getElementById("guess-btn"),
+        nextBtn: document.getElementById("next-btn"),
+
+        summaryCard: document.getElementById("summary-card"),
+        summaryScore: document.getElementById("summary-score"),
+        summaryMessage: document.getElementById("summary-message"),
+        retryMissedBtn: document.getElementById("retry-missed-btn"),
+        tryRecallBtn: document.getElementById("try-recall-btn"),
+        backMenuBtn: document.getElementById("back-menu-btn"),
+        missedSection: document.getElementById("missed-section"),
+        missedList: document.getElementById("missed-list")
+      };
+
+      function announceTheme(message) {
+        if (!el.themeStatus) return;
+        el.themeStatus.textContent = "";
+        window.setTimeout(function () {
+          el.themeStatus.textContent = message;
+        }, 20);
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        el.themeToggleBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        if (el.themeColorMeta) {
+          el.themeColorMeta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+        }
+      }
+
+      function initTheme() {
+        var prefersDark = typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
+
+      function bindSystemThemeListener() {
+        var mediaQuery;
+        var handler;
+        if (typeof window.matchMedia !== "function") {
+          return;
+        }
+        mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        handler = function () {
+          var stored = readStoredTheme();
+          if (stored !== "dark" && stored !== "light") {
+            initTheme();
+          }
+        };
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", handler);
+        } else if (typeof mediaQuery.addListener === "function") {
+          mediaQuery.addListener(handler);
+        }
+      }
+
+      function renderStartScreen() {
+        var nowMs = Date.now();
+        var trickyIds;
+        var when;
+
+        if (!Array.isArray(QUESTION_BANK) || QUESTION_BANK.length === 0) {
+          el.emptyCard.classList.remove("hidden");
+          el.startCard.classList.add("hidden");
+          el.statusCard.classList.add("hidden");
+          el.quizCard.classList.add("hidden");
+          el.summaryCard.classList.add("hidden");
+          return;
+        }
+
+        el.emptyCard.classList.add("hidden");
+        trickyIds = getTrickyQuestionIds(state.progress, QUESTION_BANK);
+        when = formatLastPracticed(state.progress.lastPracticedAt, nowMs);
+
+        state.resetArmed = false;
+        el.resetProgressBtn.classList.remove("is-armed");
+        el.resetProgressBtn.textContent = "Reset saved progress";
+
+        el.startCard.classList.remove("hidden");
+        el.statusCard.classList.add("hidden");
+        el.quizCard.classList.add("hidden");
+        el.summaryCard.classList.add("hidden");
+
+        el.modeMcBtn.setAttribute("aria-pressed", state.mode === "mc" ? "true" : "false");
+        el.modeRecallBtn.setAttribute("aria-pressed", state.mode === "recall" ? "true" : "false");
+        el.thinkFirstRow.classList.toggle("hidden", state.mode !== "mc");
+
+        if (when) {
+          el.historyBanner.classList.remove("hidden", "is-clear");
+          if (trickyIds.length > 0) {
+            el.historyBanner.textContent =
+              when + " \u00b7 " + trickyIds.length + " tricky " +
+              (trickyIds.length === 1 ? "question" : "questions") + " ready for review";
+          } else {
+            el.historyBanner.classList.add("is-clear");
+            el.historyBanner.textContent = when + " \u00b7 All 16 questions mastered solo.";
+          }
+          el.resetProgressBtn.classList.remove("hidden");
+        } else {
+          el.historyBanner.classList.add("hidden");
+          el.resetProgressBtn.classList.add("hidden");
+        }
+
+        if (trickyIds.length > 0) {
+          el.startSmartBtn.classList.remove("hidden");
+          el.startSmartBtn.textContent = "Quick Smart Review (" + trickyIds.length + " tricky)";
+          el.startFullBtn.className = "btn-secondary";
+          el.startFullBtn.textContent = "Full Quiz (All 16)";
+        } else {
+          el.startSmartBtn.classList.add("hidden");
+          el.startFullBtn.className = "btn-primary";
+          el.startFullBtn.textContent = "Start Practice (All 16)";
+        }
+      }
+
+      function getModePillLabel() {
+        if (state.isSmartReview) return "Smart Review";
+        if (state.mode === "recall") return "Recall Check";
+        return state.thinkFirst ? "Think First \u2022 MC" : "Multiple Choice";
+      }
+
+      function startRound(questions, isSmartReview) {
+        if (!Array.isArray(questions) || questions.length === 0) {
+          renderStartScreen();
+          return;
+        }
+        state.isSmartReview = Boolean(isSmartReview);
+        state.queue = shuffleInterleaved(questions);
+        state.index = 0;
+        state.uniqueTotal = questions.length;
+        state.soloIds = new Set();
+        state.resolvedIds = new Set();
+        state.stillTrickyMap = {};
+        state.retryCounts = {};
+        state.answered = false;
+        state.hintLevel = 0;
+
+        el.startCard.classList.add("hidden");
+        el.summaryCard.classList.add("hidden");
+        el.statusCard.classList.remove("hidden");
+        el.quizCard.classList.remove("hidden");
+
+        renderQuestion();
+      }
+
+      function updateStatus() {
+        var remaining = Math.max(0, state.queue.length - state.index - (state.answered ? 1 : 0));
+        var pct = state.uniqueTotal > 0
+          ? Math.round((state.resolvedIds.size / state.uniqueTotal) * 100)
+          : 0;
+
+        el.progressText.textContent = "Solo mastered: " + state.soloIds.size + " of " + state.uniqueTotal;
+        el.roundPill.textContent = getModePillLabel();
+        el.remainingText.textContent = "Left: " + remaining;
+        el.progressFill.style.width = pct + "%";
+      }
+
+      function renderQuestion() {
+        var item = state.queue[state.index];
+        var i;
+
+        state.answered = false;
+        state.hintLevel = 0;
+        state.lastAttemptItem = item;
+        state.lastAttemptQueued = false;
+        state.currentOptions = shuffle(item.options);
+
+        updateStatus();
+
+        el.questionText.textContent = item.stem;
+
+        el.hintBtn.disabled = false;
+        el.hintBtn.textContent = "Hint 1 (Gentle Nudge)";
+        el.hintBtn.setAttribute("aria-expanded", "false");
+        el.hintBox.classList.add("hidden");
+        el.hintLine1.classList.add("hidden");
+        el.hintLine2.classList.add("hidden");
+        el.hintLine1.textContent = "Hint 1: " + item.hints[0];
+        el.hintLine2.textContent = "Hint 2: " + item.hints[1];
+
+        el.feedbackBox.classList.add("hidden");
+        el.feedbackBox.classList.remove("is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+        el.guessBtn.disabled = false;
+        el.guessBtn.textContent = "I guessed. Practice this again";
+        el.nextBtn.classList.add("hidden");
+
+        el.optionsList.textContent = "";
+        for (i = 0; i < state.currentOptions.length; i += 1) {
+          (function (choiceText, letter) {
+            var btn = document.createElement("button");
+            var badge = document.createElement("span");
+            var label = document.createElement("span");
+
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("data-choice", choiceText);
+
+            badge.className = "option-letter";
+            badge.textContent = letter;
+
+            label.textContent = choiceText;
+
+            btn.appendChild(badge);
+            btn.appendChild(label);
+            btn.addEventListener("click", function () {
+              handleMcAnswer(choiceText);
+            });
+
+            el.optionsList.appendChild(btn);
+          }(state.currentOptions[i], LETTERS[i]));
+        }
+
+        if (state.mode === "recall") {
+          el.thinkBox.classList.add("hidden");
+          el.optionsList.classList.add("hidden");
+          el.recallBox.classList.remove("hidden");
+          el.revealAnswerBtn.classList.remove("hidden");
+          el.recallAnswerWrap.classList.add("hidden");
+          el.recallAnswerTitle.textContent = "Answer: " + item.answer;
+          el.recallAnswerBody.textContent = item.rationale;
+        } else {
+          el.recallBox.classList.add("hidden");
+          if (state.thinkFirst) {
+            el.thinkBox.classList.remove("hidden");
+            el.optionsList.classList.add("hidden");
+          } else {
+            el.thinkBox.classList.add("hidden");
+            el.optionsList.classList.remove("hidden");
+          }
+        }
+      }
+
+      function applyOutcome(item, outcome) {
+        var retriesUsed = state.retryCounts[item.id] || 0;
+        var requeued = false;
+
+        state.progress = recordOutcome(state.progress, item, outcome, Date.now());
+        saveProgress(state.progress);
+
+        if (outcome === "solo") {
+          state.soloIds.add(item.id);
+          state.resolvedIds.add(item.id);
+          delete state.stillTrickyMap[item.id];
+        } else {
+          state.stillTrickyMap[item.id] = item;
+          if (retriesUsed < MAX_ROUND_RETRIES) {
+            state.retryCounts[item.id] = retriesUsed + 1;
+            state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+            requeued = true;
+          } else {
+            state.resolvedIds.add(item.id);
+          }
+        }
+
+        state.lastAttemptQueued = requeued;
+        return requeued;
+      }
+
+      function setNextButtonLabel() {
+        el.nextBtn.textContent = state.index + 1 >= state.queue.length ? "See Results" : "Next Question";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function handleMcAnswer(selectedText) {
+        var item;
+        var isCorrect;
+        var outcome;
+        var requeued;
+        var buttons;
+        var i;
+        var btn;
+        var choice;
+
+        if (state.answered) return;
+        state.answered = true;
+
+        item = state.queue[state.index];
+        isCorrect = selectedText === item.answer;
+        if (isCorrect) {
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
+        } else {
+          outcome = "missed";
+        }
+
+        requeued = applyOutcome(item, outcome);
+
+        buttons = el.optionsList.querySelectorAll(".option-btn");
+        for (i = 0; i < buttons.length; i += 1) {
+          btn = buttons[i];
+          choice = btn.getAttribute("data-choice");
+          btn.disabled = true;
+          if (choice === item.answer) {
+            btn.classList.add("is-correct");
+          } else if (choice === selectedText && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        }
+
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
+
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Nice job. That's " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale;
+          el.feedbackBox.classList.add("is-correct");
+          el.guessRow.classList.remove("hidden");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Got " + item.answer + " with a hint.";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions so you can nail it solo."
+            : "");
+          el.feedbackBox.classList.add("is-hinted");
+          el.guessRow.classList.add("hidden");
+        } else {
+          el.feedbackTitle.textContent = "Not quite. The right answer is " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions for another try."
+            : "");
+          el.feedbackBox.classList.add("is-wrong");
+          el.guessRow.classList.add("hidden");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
+      }
+
+      function handleRecallResponse(knewIt) {
+        var item;
+        var outcome;
+        var requeued;
+
+        if (state.answered) return;
+        state.answered = true;
+
+        item = state.queue[state.index];
+        if (knewIt) {
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
+        } else {
+          outcome = "missed";
+        }
+
+        requeued = applyOutcome(item, outcome);
+        el.recallKnewBtn.disabled = true;
+        el.recallAgainBtn.disabled = true;
+
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Locked in. Marked as mastered solo.";
+          el.feedbackBody.textContent = "Active recall without choices builds strong long-term memory.";
+          el.feedbackBox.classList.add("is-correct");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Good recall with a hint.";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you can try recalling it without a hint."
+            : "Keep this on your review list for next session.";
+          el.feedbackBox.classList.add("is-hinted");
+        } else {
+          el.feedbackTitle.textContent = "Flagged for practice.";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you get another fresh try."
+            : "It's saved on your review list for your next short session.";
+          el.feedbackBox.classList.add("is-wrong");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
+      }
+
+      function renderSummary() {
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
+        var i;
+        var item;
+        var li;
+        var termSpan;
+        var textNode;
+
+        state.progress.sessionsCompleted = (state.progress.sessionsCompleted || 0) + 1;
+        state.progress.lastPracticedAt = Date.now();
+        saveProgress(state.progress);
+
+        el.statusCard.classList.add("hidden");
+        el.quizCard.classList.add("hidden");
+        el.summaryCard.classList.remove("hidden");
+
+        el.summaryScore.textContent = state.soloIds.size + " / " + state.uniqueTotal + " mastered solo";
+
+        if (trickyItems.length === 0) {
+          el.summaryMessage.textContent =
+            "Clean sweep! You answered every question in this round solo without hints.";
+          el.retryMissedBtn.classList.add("hidden");
+          el.missedSection.classList.add("hidden");
+          el.tryRecallBtn.classList.toggle("hidden", state.mode === "recall");
+        } else {
+          el.summaryMessage.textContent =
+            "Solid practice. " + trickyItems.length +
+            (trickyItems.length === 1 ? " item still needs" : " items still need") +
+            " another solo try (saved for your next Quick Smart Review too).";
+          el.retryMissedBtn.classList.remove("hidden");
+          el.retryMissedBtn.textContent = "Retry Tricky Items (" + trickyItems.length + ")";
+          el.tryRecallBtn.classList.add("hidden");
+          el.missedSection.classList.remove("hidden");
+        }
+
+        el.missedList.textContent = "";
+        for (i = 0; i < trickyItems.length; i += 1) {
+          item = trickyItems[i];
+          li = document.createElement("li");
+          li.className = "missed-item";
+
+          termSpan = document.createElement("span");
+          termSpan.className = "missed-term";
+          termSpan.textContent = item.term + ": ";
+
+          textNode = document.createTextNode(item.rationale);
+
+          li.appendChild(termSpan);
+          li.appendChild(textNode);
+          el.missedList.appendChild(li);
+        }
+      }
+
+      el.themeToggleBtn.addEventListener("click", function () {
+        var next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        saveStoredTheme(next);
+        announceTheme(next === "dark" ? "Dark mode on." : "Dark mode off.");
+      });
+
+      el.modeMcBtn.addEventListener("click", function () {
+        state.mode = "mc";
+        renderStartScreen();
+      });
+
+      el.modeRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
+        renderStartScreen();
+      });
+
+      el.thinkFirstToggle.addEventListener("change", function () {
+        state.thinkFirst = Boolean(el.thinkFirstToggle.checked);
+      });
+
+      el.startSmartBtn.addEventListener("click", function () {
+        var trickyIds = new Set(getTrickyQuestionIds(state.progress, QUESTION_BANK));
+        var trickyQuestions = QUESTION_BANK.filter(function (q) {
+          return trickyIds.has(q.id);
+        });
+        if (trickyQuestions.length > 0) {
+          startRound(trickyQuestions, true);
+        }
+      });
+
+      el.startFullBtn.addEventListener("click", function () {
+        startRound(QUESTION_BANK, false);
+      });
+
+      el.resetProgressBtn.addEventListener("click", function () {
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          el.resetProgressBtn.classList.add("is-armed");
+          el.resetProgressBtn.textContent = "Tap again to clear saved progress";
+          return;
+        }
+        clearSavedProgress();
+        state.progress = createEmptyProgress(QUESTION_BANK.length);
+        renderStartScreen();
+      });
+
+      el.menuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      el.hintBtn.addEventListener("click", function () {
+        if (state.hintLevel === 0) {
+          state.hintLevel = 1;
+          el.hintBox.classList.remove("hidden");
+          el.hintLine1.classList.remove("hidden");
+          el.hintBtn.textContent = "Hint 2 (Stronger Clue)";
+          el.hintBtn.setAttribute("aria-expanded", "true");
+        } else if (state.hintLevel === 1) {
+          state.hintLevel = 2;
+          el.hintLine2.classList.remove("hidden");
+          el.hintBtn.textContent = "All hints shown";
+          el.hintBtn.disabled = true;
+        }
+      });
+
+      el.revealChoicesBtn.addEventListener("click", function () {
+        var firstOption;
+        el.thinkBox.classList.add("hidden");
+        el.optionsList.classList.remove("hidden");
+        firstOption = el.optionsList.querySelector(".option-btn");
+        if (firstOption) {
+          firstOption.focus();
+        }
+      });
+
+      el.revealAnswerBtn.addEventListener("click", function () {
+        el.revealAnswerBtn.classList.add("hidden");
+        el.recallAnswerWrap.classList.remove("hidden");
+        el.recallKnewBtn.disabled = false;
+        el.recallAgainBtn.disabled = false;
+      });
+
+      el.recallKnewBtn.addEventListener("click", function () {
+        handleRecallResponse(true);
+      });
+
+      el.recallAgainBtn.addEventListener("click", function () {
+        handleRecallResponse(false);
+      });
+
+      el.guessBtn.addEventListener("click", function () {
+        var item = state.lastAttemptItem;
+        var entry;
+        var retriesUsed;
+        if (!item) return;
+
+        state.soloIds.delete(item.id);
+        state.resolvedIds.delete(item.id);
+        state.stillTrickyMap[item.id] = item;
+
+        entry = state.progress.items && state.progress.items[String(item.id)];
+        if (entry && entry.masteredCount > 0) {
+          entry.masteredCount -= 1;
+        }
+        state.progress = recordOutcome(state.progress, item, "guessed", Date.now());
+        saveProgress(state.progress);
+
+        retriesUsed = state.retryCounts[item.id] || 0;
+        if (!state.lastAttemptQueued && retriesUsed < MAX_ROUND_RETRIES) {
+          state.retryCounts[item.id] = retriesUsed + 1;
+          state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+          state.lastAttemptQueued = true;
+        } else if (retriesUsed >= MAX_ROUND_RETRIES) {
+          state.resolvedIds.add(item.id);
+        }
+
+        el.guessBtn.disabled = true;
+        el.guessBtn.textContent = "Added back for another try";
+        el.feedbackBox.classList.remove("is-correct");
+        el.feedbackBox.classList.add("is-hinted");
+        el.feedbackTitle.textContent = "Good catch. Flagged to practice again.";
+        el.feedbackBody.textContent = state.lastAttemptQueued
+          ? item.rationale + " We'll bring this back in a few questions so you can confirm you know it."
+          : item.rationale;
+
+        updateStatus();
+        setNextButtonLabel();
+      });
+
+      el.nextBtn.addEventListener("click", function () {
+        if (state.index + 1 < state.queue.length) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          renderSummary();
+        }
+      });
+
+      el.retryMissedBtn.addEventListener("click", function () {
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
+        if (trickyItems.length > 0) {
+          startRound(trickyItems, true);
+        }
+      });
+
+      el.tryRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
+        startRound(QUESTION_BANK, false);
+      });
+
+      el.backMenuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      window.addEventListener("pageshow", function () {
+        initTheme();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          initTheme();
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === THEME_KEY || e.key === null) {
+          initTheme();
+        }
+      });
+
+      initTheme();
+      bindSystemThemeListener();
+      renderStartScreen();
+    }());
+  </script>
+</body>
+</html>
