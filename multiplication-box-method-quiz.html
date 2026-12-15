@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Multiplication Box Method Quiz</title>
+  <meta name="theme-color" id="theme-color-meta" content="#f6f4ef">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = window.localStorage.getItem("practice-tests:theme");
+      } catch (err) {
+        saved = null;
+      }
+      var prefersDark = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.getElementById("theme-color-meta");
+      if (meta) {
+        meta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efebe2;
+      --surface-active: #e2dcd0;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #d6d3cd;
+      --control-border: #78716c;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-active: #78350f;
+      --accent-fg: #ffffff;
+      --accent-soft: #fef3c7;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --ok-text: #065f46;
+      --ok-badge-fg: #ffffff;
+      --bad-bg: #fef2f2;
+      --bad-border: #b91c1c;
+      --bad-text: #991b1b;
+      --bad-badge-fg: #ffffff;
+      --hint-bg: #eff6ff;
+      --hint-border: #1d4ed8;
+      --hint-text: #1e3a8a;
+      --radius-tag: 6px;
+      --radius-control: 10px;
+      --radius-card: 14px;
+      --shadow-focal: 0 8px 24px rgba(28, 25, 23, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #161412;
+        --surface: #221f1c;
+        --surface-subtle: #2d2925;
+        --surface-active: #3a352f;
+        --text: #f5f5f4;
+        --text-muted: #c7c2bc;
+        --border: #44403c;
+        --control-border: #8f8880;
+        --accent: #f59e0b;
+        --accent-hover: #fbbf24;
+        --accent-active: #d97706;
+        --accent-fg: #161412;
+        --accent-soft: #3b2d12;
+        --ok-bg: #0f2e24;
+        --ok-border: #34d399;
+        --ok-text: #a7f3d0;
+        --ok-badge-fg: #161412;
+        --bad-bg: #361717;
+        --bad-border: #f87171;
+        --bad-text: #fecaca;
+        --bad-badge-fg: #161412;
+        --hint-bg: #172554;
+        --hint-border: #60a5fa;
+        --hint-text: #dbeafe;
+        --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161412;
+      --surface: #221f1c;
+      --surface-subtle: #2d2925;
+      --surface-active: #3a352f;
+      --text: #f5f5f4;
+      --text-muted: #c7c2bc;
+      --border: #44403c;
+      --control-border: #8f8880;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-active: #d97706;
+      --accent-fg: #161412;
+      --accent-soft: #3b2d12;
+      --ok-bg: #0f2e24;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --ok-badge-fg: #161412;
+      --bad-bg: #361717;
+      --bad-border: #f87171;
+      --bad-text: #fecaca;
+      --bad-badge-fg: #161412;
+      --hint-bg: #172554;
+      --hint-border: #60a5fa;
+      --hint-text: #dbeafe;
+      --shadow-focal: 0 10px 28px rgba(0, 0, 0, 0.40);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a[href],
+    button,
+    label[for],
+    label:has(> input[type="checkbox"]),
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    button,
+    a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    main:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    .site-header {
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link,
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .theme-switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 2px solid var(--control-border);
+    }
+
+    .theme-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-switch {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-thumb {
+      background: var(--accent-fg);
+      transform: translateX(14px);
+    }
+
+    .back-link:hover,
+    .theme-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .back-link:active,
+    .theme-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .title {
+      margin: 0 0 4px;
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: clamp(1.4rem, 4.6vw, 1.85rem);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .status-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .round-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-tag);
+      background: var(--accent-soft);
+      border: 1px solid var(--control-border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-menu-sm {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-menu-sm:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-menu-sm:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-tag);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-tag);
+      background: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-card);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-focal);
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .history-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .history-banner.is-clear {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .howto {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .howto p {
+      margin: 0 0 8px;
+    }
+
+    .howto p:last-child {
+      margin-bottom: 0;
+    }
+
+    .howto-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      min-height: 64px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mode-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .mode-btn:active {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .toggle-row {
+      margin-bottom: 16px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 2px solid var(--control-border);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .toggle-label:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .reset-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-text-danger {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-control);
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-text-danger:hover,
+    .btn-text-danger.is-armed {
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .btn-text-danger:active {
+      transform: translateY(1px);
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      font-size: clamp(1.1rem, 3.8vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .box-wrap {
+      margin-bottom: 14px;
+    }
+
+    .box-frame {
+      background: var(--surface-subtle);
+      border: 2px solid var(--control-border);
+      border-radius: var(--radius-control);
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .box-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      min-width: 260px;
+    }
+
+    .box-table th,
+    .box-table td {
+      border: 1px solid var(--control-border);
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .box-table thead th {
+      background: var(--surface);
+    }
+
+    .box-mult {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .box-cell {
+      background: var(--surface);
+    }
+
+    .box-cell.is-asked {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+    }
+
+    .box-cell.is-wrong-cell {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .box-cell.is-missing {
+      color: var(--text-muted);
+    }
+
+    .box-eq {
+      margin: 10px 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .hint-row {
+      margin-bottom: 14px;
+    }
+
+    .btn-hint {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--hint-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .btn-hint:hover:not(:disabled) {
+      background: var(--hint-bg);
+    }
+
+    .btn-hint:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-hint:disabled {
+      opacity: 0.65;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--hint-border);
+      background: var(--hint-bg);
+      color: var(--hint-text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-line {
+      margin: 0;
+    }
+
+    .hint-note {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      opacity: 0.92;
+    }
+
+    .think-box,
+    .recall-box {
+      padding: 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .think-prompt {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .recall-answer-card {
+      padding: 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .recall-answer-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .recall-answer-body {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow-wrap: break-word;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .option-btn:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .option-letter {
+      flex: 0 0 auto;
+      min-width: 28px;
+      height: 28px;
+      border-radius: var(--radius-tag);
+      background: var(--surface-subtle);
+      border: 1px solid var(--control-border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .option-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--ok-border);
+      border-color: var(--ok-border);
+      color: var(--ok-badge-fg);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--bad-border);
+      border-color: var(--bad-border);
+      color: var(--bad-badge-fg);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+    }
+
+    .feedback.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.is-hinted {
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    .feedback.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .feedback-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .feedback-body {
+      margin: 0;
+    }
+
+    .guess-row {
+      margin-top: 12px;
+    }
+
+    .btn-guess {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--ok-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .btn-guess:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-guess:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-guess:disabled {
+      opacity: 0.85;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: var(--radius-control);
+      font-size: 1rem;
+      font-weight: 700;
+      flex: 1 1 200px;
+    }
+
+    .btn-primary {
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--control-border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--surface-active);
+      transform: translateY(1px);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.7;
+    }
+
+    .score-big {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 5.5vw, 2rem);
+      font-weight: 800;
+    }
+
+    .spaced-tip {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .missed-heading {
+      margin: 18px 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .missed-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .missed-item {
+      padding: 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .missed-term {
+      font-weight: 800;
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-fill {
+        transition: width 0.25s ease;
+      }
+
+      .back-link,
+      .theme-btn,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-switch {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .theme-thumb {
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill,
+      .back-link,
+      .theme-btn,
+      .theme-switch,
+      .theme-thumb,
+      .btn-menu-sm,
+      .mode-btn,
+      .option-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-hint,
+      .btn-guess {
+        transition: none;
+      }
+
+      a:active,
+      button:active,
+      button:active:not(:disabled) {
+        transform: none;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to quiz</a>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="top-bar">
+        <nav aria-label="Site navigation">
+          <a class="back-link" href="./">All Practice Tests</a>
+        </nav>
+        <button id="theme-toggle-btn" type="button" class="theme-btn" aria-pressed="false">
+          <span class="theme-switch" aria-hidden="true"><span class="theme-thumb"></span></span>
+          <span>Dark mode</span>
+        </button>
+      </div>
+      <div id="theme-status" class="sr-only" aria-live="polite"></div>
+      <h1 class="title">Multiplication Box Method Quiz</h1>
+      <p class="subtitle">2-digit, 3-digit, and 4-digit numbers times a 1-digit number (18 Questions)</p>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section id="empty-card" class="card hidden" role="status" aria-label="No questions available">
+        <h2 class="section-heading">No questions loaded yet</h2>
+        <p>Add questions to this quiz file, or return to the test list to pick another quiz.</p>
+      </section>
+
+      <section id="start-card" class="card" aria-label="Practice setup">
+        <div id="history-banner" class="history-banner hidden"></div>
+
+        <div class="howto">
+          <p><strong>How the box method works</strong></p>
+          <ol class="howto-list">
+            <li>Split the big number by place value. For example, 342 becomes 300, 40, and 2.</li>
+            <li>Write each part across the top of the box and the 1-digit number on the side.</li>
+            <li>Multiply the side number by every part and write each answer in its cell.</li>
+            <li>Add the cells together. That sum is the final answer.</li>
+          </ol>
+        </div>
+
+        <div id="example-box" class="box-wrap"></div>
+
+        <h2 class="section-heading">Choose how to practice</h2>
+        <div class="mode-grid" role="group" aria-label="Study mode">
+          <button id="mode-mc-btn" type="button" class="mode-btn" aria-pressed="true">
+            <span class="mode-title">Multiple Choice</span>
+            <span class="mode-desc">Best for Day 1 learning</span>
+          </button>
+          <button id="mode-recall-btn" type="button" class="mode-btn" aria-pressed="false">
+            <span class="mode-title">Recall Check</span>
+            <span class="mode-desc">Best for Days 2 to 3 memory check</span>
+          </button>
+        </div>
+
+        <div id="think-first-row" class="toggle-row">
+          <label class="toggle-label" for="think-first-toggle">
+            <input id="think-first-toggle" class="toggle-checkbox" type="checkbox" checked>
+            <span>Think first before showing choices (stronger memory)</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="start-smart-btn" type="button" class="btn-primary hidden"></button>
+          <button id="start-full-btn" type="button" class="btn-primary">Start Practice (All 18)</button>
+        </div>
+
+        <div class="reset-row">
+          <button id="reset-progress-btn" type="button" class="btn-text-danger hidden">Reset saved progress</button>
+        </div>
+      </section>
+
+      <section id="status-card" class="status-card hidden" aria-label="Quiz progress">
+        <div class="status-row">
+          <span id="progress-text">Solo mastered: 0 of 18</span>
+          <div class="status-right">
+            <span id="round-pill" class="round-pill">Think First &bull; MC</span>
+            <span id="remaining-text">Left: 18</span>
+            <button id="menu-btn" type="button" class="btn-menu-sm">Menu</button>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section id="quiz-card" class="card hidden" aria-live="polite">
+        <h2 id="question-text" class="question-text"></h2>
+
+        <div id="box-wrap" class="box-wrap"></div>
+
+        <div class="hint-row">
+          <button id="hint-btn" type="button" class="btn-hint" aria-expanded="false" aria-controls="hint-box">
+            Hint 1 (Gentle Nudge)
+          </button>
+          <div id="hint-box" class="hint-box hidden">
+            <p id="hint-line-1" class="hint-line hidden"></p>
+            <p id="hint-line-2" class="hint-line hidden"></p>
+            <p class="hint-note">Using a hint is totally fine. We'll bring this question back later so you can try it solo.</p>
+          </div>
+        </div>
+
+        <div id="think-box" class="think-box hidden">
+          <p class="think-prompt">Try working the box in your head first, then tap below to check the choices.</p>
+          <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
+        </div>
+
+        <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
+
+        <div id="recall-box" class="recall-box hidden">
+          <button id="reveal-answer-btn" type="button" class="btn-primary">Reveal Answer</button>
+          <div id="recall-answer-wrap" class="hidden">
+            <div class="recall-answer-card">
+              <p id="recall-answer-title" class="recall-answer-title"></p>
+              <p id="recall-answer-body" class="recall-answer-body"></p>
+            </div>
+            <div class="actions">
+              <button id="recall-knew-btn" type="button" class="btn-primary">I knew it</button>
+              <button id="recall-again-btn" type="button" class="btn-secondary">Practice again</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback-box" class="feedback hidden">
+          <p id="feedback-title" class="feedback-title"></p>
+          <p id="feedback-body" class="feedback-body"></p>
+          <div id="guess-row" class="guess-row hidden">
+            <button id="guess-btn" type="button" class="btn-guess">I guessed. Practice this again</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="next-btn" type="button" class="btn-primary hidden">Next Question</button>
+        </div>
+      </section>
+
+      <section id="summary-card" class="card hidden" aria-live="polite">
+        <h2 class="section-heading">Round summary</h2>
+        <p id="summary-score" class="score-big"></p>
+        <p id="summary-message"></p>
+
+        <div class="spaced-tip">
+          <strong>Spaced practice tip:</strong> Come back in 1 to 2 days for a quick Smart Review, or try <strong>Recall Check</strong> mode to test yourself without seeing choices.
+        </div>
+
+        <div class="actions">
+          <button id="retry-missed-btn" type="button" class="btn-primary hidden">Retry Tricky Items</button>
+          <button id="try-recall-btn" type="button" class="btn-primary hidden">Try Recall Check Mode</button>
+          <button id="back-menu-btn" type="button" class="btn-secondary">Back to Start</button>
+        </div>
+
+        <div id="missed-section" class="hidden">
+          <h3 class="missed-heading">Questions to keep practicing</h3>
+          <ul id="missed-list" class="missed-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Progress stays on this device.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var QUIZ_ID = "multiplication-box-method-quiz.html";
+      var STORAGE_KEY = "practice-tests:v1:" + QUIZ_ID;
+      var THEME_KEY = "practice-tests:theme";
+      var LETTERS = ["A", "B", "C", "D"];
+      var REQUEUE_SPACING = 3;
+      var MAX_ROUND_RETRIES = 2;
+
+      var QUESTION_BANK = [
+        {
+          id: 1,
+          kind: "product",
+          term: "2-digit x 1-digit product",
+          label: "47 x 4",
+          multiplicand: 47,
+          multiplier: 4,
+          stem: "Use the box method to find 47 x 4. Split 47 into 40 and 7, multiply each part by 4, then add the cells. What is 47 x 4?",
+          options: ["188", "168", "198", "178"],
+          answer: "188",
+          hints: [
+            "Multiply each part separately first: 40 x 4 and 7 x 4.",
+            "The cells are 160 and 28. Add them to get the final answer."
+          ],
+          rationale: "Split 47 into 40 and 7. 40 x 4 = 160 and 7 x 4 = 28. Then 160 + 28 = 188."
+        },
+        {
+          id: 2,
+          kind: "split",
+          term: "2-digit split",
+          label: "68 x 3 split",
+          multiplicand: 68,
+          multiplier: 3,
+          stem: "To start the box for 68 x 3, 68 gets split by place value along the top of the box. Which split is correct?",
+          options: ["60 and 8", "6 and 8", "68 and 0", "60 and 80"],
+          answer: "60 and 8",
+          hints: [
+            "Keep the place of each digit. Six tens stay as sixty, not six.",
+            "Write 68 as tens plus ones: 60 + 8."
+          ],
+          rationale: "Place value keeps 6 tens as 60 and 8 ones as 8, so the top of the box is 60 and 8."
+        },
+        {
+          id: 3,
+          kind: "cell",
+          term: "2-digit box cell",
+          label: "53 x 6 cell",
+          multiplicand: 53,
+          multiplier: 6,
+          askedIndex: 1,
+          stem: "In the box for 53 x 6, the 50 cell shows 300. What goes in the highlighted cell?",
+          options: ["18", "30", "8", "303"],
+          answer: "18",
+          hints: [
+            "The highlighted cell sits under a different top number than 50. Read the column header.",
+            "That column is 3, and 3 x 6 = 18."
+          ],
+          rationale: "53 splits into 50 and 3. The highlighted cell is 3 x 6 = 18."
+        },
+        {
+          id: 4,
+          kind: "add",
+          term: "2-digit add the cells",
+          label: "76 x 5 add",
+          multiplicand: 76,
+          multiplier: 5,
+          stem: "The box for 76 x 5 is filled in. The cells are 350 and 30. Add the cells to find 76 x 5.",
+          options: ["380", "360", "390", "320"],
+          answer: "380",
+          hints: [
+            "Add the two partial products in the cells. No new multiplying is needed.",
+            "350 + 30 = 380."
+          ],
+          rationale: "The finished cells are 350 and 30. Their sum, 350 + 30 = 380, is the answer."
+        },
+        {
+          id: 5,
+          kind: "error",
+          term: "2-digit spot the error",
+          label: "29 x 7 error",
+          multiplicand: 29,
+          multiplier: 7,
+          wrongIndex: 0,
+          shownCells: ["148", "63"],
+          stem: "A student filled in the box for 29 x 7. One cell is wrong. Which cell does not belong?",
+          options: ["148 under 20", "63 under 9", "140 under 20", "63 under 20"],
+          answer: "148 under 20",
+          hints: [
+            "Check each cell by multiplying the top number by 7.",
+            "20 x 7 = 140, so a cell showing 148 under 20 cannot be right. The 9 cell checks out: 9 x 7 = 63."
+          ],
+          rationale: "The 9 cell is right because 9 x 7 = 63. The 20 cell is wrong: 20 x 7 = 140, not 148. Correcting it gives 140 + 63 = 203."
+        },
+        {
+          id: 6,
+          kind: "product",
+          term: "2-digit x 1-digit product",
+          label: "85 x 3",
+          multiplicand: 85,
+          multiplier: 3,
+          stem: "Use the box method to find 85 x 3. Split 85 into 80 and 5, multiply each part by 3, then add the cells. What is 85 x 3?",
+          options: ["255", "245", "265", "155"],
+          answer: "255",
+          hints: [
+            "Multiply each part separately first: 80 x 3 and 5 x 3.",
+            "The cells are 240 and 15. Add them to get the final answer."
+          ],
+          rationale: "Split 85 into 80 and 5. 80 x 3 = 240 and 5 x 3 = 15. Then 240 + 15 = 255."
+        },
+        {
+          id: 7,
+          kind: "product",
+          term: "3-digit x 1-digit product",
+          label: "246 x 4",
+          multiplicand: 246,
+          multiplier: 4,
+          stem: "Use the box method to find 246 x 4. Split 246 into 200, 40, and 6, multiply each part by 4, then add the cells. What is 246 x 4?",
+          options: ["984", "964", "974", "884"],
+          answer: "984",
+          hints: [
+            "Multiply each part separately first: 200 x 4, 40 x 4, and 6 x 4.",
+            "The cells are 800, 160, and 24. Add them step by step: 800 + 160 = 960, then 960 + 24."
+          ],
+          rationale: "Split 246 into 200, 40, and 6. The cells are 800, 160, and 24. Their sum is 800 + 160 + 24 = 984."
+        },
+        {
+          id: 8,
+          kind: "split",
+          term: "3-digit split",
+          label: "517 x 2 split",
+          multiplicand: 517,
+          multiplier: 2,
+          stem: "To start the box for 517 x 2, 517 gets split by place value along the top of the box. Which split is correct?",
+          options: ["500, 10, and 7", "5, 1, and 7", "50, 10, and 7", "500, 100, and 7"],
+          answer: "500, 10, and 7",
+          hints: [
+            "Each digit keeps its place: hundreds, tens, and ones.",
+            "5 hundreds is 500, 1 ten is 10, and 7 ones is 7."
+          ],
+          rationale: "517 splits by place value into 500, 10, and 7."
+        },
+        {
+          id: 9,
+          kind: "cell",
+          term: "3-digit box cell",
+          label: "639 x 5 cell",
+          multiplicand: 639,
+          multiplier: 5,
+          askedIndex: 1,
+          stem: "In the box for 639 x 5, the 600 cell shows 3000 and the 9 cell shows 45. What goes in the highlighted cell?",
+          options: ["150", "105", "30", "3045"],
+          answer: "150",
+          hints: [
+            "The highlighted cell sits under the tens part. Find that top number first.",
+            "The tens part is 30, and 30 x 5 = 150."
+          ],
+          rationale: "639 splits into 600, 30, and 9. The highlighted cell is 30 x 5 = 150."
+        },
+        {
+          id: 10,
+          kind: "add",
+          term: "3-digit add the cells",
+          label: "428 x 3 add",
+          multiplicand: 428,
+          multiplier: 3,
+          stem: "The box for 428 x 3 is filled in. The cells are 1200, 60, and 24. Add the cells to find 428 x 3.",
+          options: ["1284", "1264", "1294", "1184"],
+          answer: "1284",
+          hints: [
+            "Add the three partial products in the cells, largest first.",
+            "1200 + 60 = 1260, then 1260 + 24 = 1284."
+          ],
+          rationale: "The finished cells are 1200, 60, and 24. Their sum is 1200 + 60 + 24 = 1284."
+        },
+        {
+          id: 11,
+          kind: "error",
+          term: "3-digit spot the error",
+          label: "735 x 6 error",
+          multiplicand: 735,
+          multiplier: 6,
+          wrongIndex: 1,
+          shownCells: ["4200", "190", "30"],
+          stem: "A student filled in the box for 735 x 6. One cell is wrong. Which cell does not belong?",
+          options: ["190 under 30", "4200 under 700", "30 under 5", "180 under 30"],
+          answer: "190 under 30",
+          hints: [
+            "Check each cell by multiplying the top number by 6.",
+            "30 x 6 = 180, so a cell showing 190 under 30 cannot be right. Check the others: 700 x 6 = 4200 and 5 x 6 = 30 are correct."
+          ],
+          rationale: "700 x 6 = 4200 is correct and 5 x 6 = 30 is correct. The cell under 30 is wrong: 30 x 6 = 180, not 190. Correcting it gives 4200 + 180 + 30 = 4410."
+        },
+        {
+          id: 12,
+          kind: "product",
+          term: "3-digit x 1-digit product",
+          label: "908 x 7",
+          multiplicand: 908,
+          multiplier: 7,
+          stem: "Use the box method to find 908 x 7. Split 908 into 900 and 8, multiply each part by 7, then add the cells. What is 908 x 7?",
+          options: ["6356", "6256", "6456", "5356"],
+          answer: "6356",
+          hints: [
+            "There is no tens part in 908. The box has just two cells.",
+            "900 x 7 = 6300 and 8 x 7 = 56. Add them: 6300 + 56."
+          ],
+          rationale: "Split 908 into 900 and 8. The cells are 6300 and 56. Their sum is 6300 + 56 = 6356."
+        },
+        {
+          id: 13,
+          kind: "product",
+          term: "4-digit x 1-digit product",
+          label: "4821 x 6",
+          multiplicand: 4821,
+          multiplier: 6,
+          stem: "Use the box method to find 4821 x 6. Split 4821 into 4000, 800, 20, and 1, multiply each part by 6, then add the cells. What is 4821 x 6?",
+          options: ["28926", "28826", "28936", "27926"],
+          answer: "28926",
+          hints: [
+            "Multiply each part separately first: 4000 x 6, 800 x 6, 20 x 6, and 1 x 6.",
+            "The cells are 24000, 4800, 120, and 6. Add them step by step."
+          ],
+          rationale: "Split 4821 into 4000, 800, 20, and 1. The cells are 24000, 4800, 120, and 6. Their sum is 28926."
+        },
+        {
+          id: 14,
+          kind: "split",
+          term: "4-digit split",
+          label: "3064 x 8 split",
+          multiplicand: 3064,
+          multiplier: 8,
+          stem: "To start the box for 3064 x 8, 3064 gets split by place value along the top of the box. Which split is correct?",
+          options: ["3000, 60, and 4", "3, 0, 6, and 4", "300, 60, and 4", "3000, 600, and 4"],
+          answer: "3000, 60, and 4",
+          hints: [
+            "A zero digit adds no part. Skip it instead of writing 0 on top.",
+            "3064 has 3 thousands, 6 tens, and 4 ones, with no hundreds."
+          ],
+          rationale: "3064 splits into 3000, 60, and 4. The zero in the hundreds place adds no cell."
+        },
+        {
+          id: 15,
+          kind: "cell",
+          term: "4-digit box cell",
+          label: "2719 x 3 cell",
+          multiplicand: 2719,
+          multiplier: 3,
+          askedIndex: 2,
+          stem: "In the box for 2719 x 3, the 2000 cell shows 6000, the 700 cell shows 2100, and the 9 cell shows 27. What goes in the highlighted cell?",
+          options: ["30", "270", "273", "33"],
+          answer: "30",
+          hints: [
+            "The highlighted cell is under the tens part. Read that top number.",
+            "The tens part is 10, and 10 x 3 = 30."
+          ],
+          rationale: "2719 splits into 2000, 700, 10, and 9. The highlighted cell is 10 x 3 = 30."
+        },
+        {
+          id: 16,
+          kind: "add",
+          term: "4-digit add the cells",
+          label: "5643 x 7 add",
+          multiplicand: 5643,
+          multiplier: 7,
+          stem: "The box for 5643 x 7 is filled in. The cells are 35000, 4200, 280, and 21. Add the cells to find 5643 x 7.",
+          options: ["39501", "39401", "39511", "38501"],
+          answer: "39501",
+          hints: [
+            "Add the four partial products in the cells, largest first.",
+            "35000 + 4200 = 39200, then add 280 and 21."
+          ],
+          rationale: "The finished cells are 35000, 4200, 280, and 21. Their sum is 35000 + 4200 + 280 + 21 = 39501."
+        },
+        {
+          id: 17,
+          kind: "error",
+          term: "4-digit spot the error",
+          label: "3915 x 4 error",
+          multiplicand: 3915,
+          multiplier: 4,
+          wrongIndex: 2,
+          shownCells: ["12000", "3600", "44", "20"],
+          stem: "A student filled in the box for 3915 x 4. One cell is wrong. Which cell does not belong?",
+          options: ["44 under 10", "12000 under 3000", "3600 under 900", "20 under 5"],
+          answer: "44 under 10",
+          hints: [
+            "Check each cell by multiplying the top number by 4.",
+            "10 x 4 = 40, so a cell showing 44 under 10 cannot be right. Check the others: 3000 x 4 = 12000, 900 x 4 = 3600, and 5 x 4 = 20 are correct."
+          ],
+          rationale: "3000 x 4 = 12000, 900 x 4 = 3600, and 5 x 4 = 20 are correct. The cell under 10 is wrong: 10 x 4 = 40, not 44. Correcting it gives 12000 + 3600 + 40 + 20 = 15660."
+        },
+        {
+          id: 18,
+          kind: "product",
+          term: "4-digit x 1-digit product",
+          label: "7008 x 9",
+          multiplicand: 7008,
+          multiplier: 9,
+          stem: "Use the box method to find 7008 x 9. Split 7008 into 7000 and 8, multiply each part by 9, then add the cells. What is 7008 x 9?",
+          options: ["63072", "62072", "64072", "6072"],
+          answer: "63072",
+          hints: [
+            "There are two zero places in 7008. The box has just two cells.",
+            "7000 x 9 = 63000 and 8 x 9 = 72. Add them: 63000 + 72."
+          ],
+          rationale: "Split 7008 into 7000 and 8. The cells are 63000 and 72. Their sum is 63000 + 72 = 63072."
+        }
+      ];
+
+      function resolveTheme(storedTheme, prefersDark) {
+        if (storedTheme === "dark" || storedTheme === "light") {
+          return storedTheme;
+        }
+        return prefersDark ? "dark" : "light";
+      }
+
+      function shuffle(items, rng) {
+        var rand = typeof rng === "function" ? rng : Math.random;
+        var copy = items.slice();
+        var i;
+        var j;
+        var temp;
+        for (i = copy.length - 1; i > 0; i -= 1) {
+          j = Math.floor(rand() * (i + 1));
+          temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      // Separate identical-term pairs so two questions on one idea never sit back-to-back.
+      function shuffleInterleaved(questions, rng) {
+        var copy = shuffle(questions, rng);
+        var pass;
+        var i;
+        var j;
+        var swapped;
+        var candidateOk;
+        var tmp;
+
+        for (pass = 0; pass < 3; pass += 1) {
+          swapped = false;
+          for (i = 1; i < copy.length; i += 1) {
+            if (copy[i].term !== copy[i - 1].term) continue;
+            for (j = 0; j < copy.length; j += 1) {
+              if (j === i || j === i - 1) continue;
+              if (copy[j].term === copy[i].term) continue;
+              candidateOk =
+                (j === 0 || copy[j - 1].term !== copy[i].term) &&
+                (j === copy.length - 1 || copy[j + 1].term !== copy[i].term) &&
+                (i + 1 >= copy.length || copy[i + 1].term !== copy[j].term);
+              if (candidateOk) {
+                tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+                swapped = true;
+                break;
+              }
+            }
+          }
+          if (!swapped) break;
+        }
+        return copy;
+      }
+
+      function requeueItem(queue, currentIndex, item, spacing) {
+        var gap = typeof spacing === "number" ? spacing : REQUEUE_SPACING;
+        var copy = queue.slice();
+        var insertAt = Math.min(copy.length, currentIndex + 1 + gap);
+        copy.splice(insertAt, 0, item);
+        return copy;
+      }
+
+      function createEmptyProgress(totalQuestions) {
+        return {
+          v: 1,
+          lastPracticedAt: null,
+          sessionsCompleted: 0,
+          totalQuestions: totalQuestions,
+          items: {}
+        };
+      }
+
+      function recordOutcome(progress, item, outcome, nowMs) {
+        var next = progress && typeof progress === "object"
+          ? progress
+          : createEmptyProgress(QUESTION_BANK.length);
+        var key = String(item.id);
+        var existing;
+
+        next.v = 1;
+        next.totalQuestions = next.totalQuestions || QUESTION_BANK.length;
+        if (!next.items || typeof next.items !== "object") {
+          next.items = {};
+        }
+
+        existing = next.items[key] || {
+          term: item.term,
+          masteredCount: 0,
+          needsReview: false,
+          lastOutcome: null,
+          lastSeenAt: null
+        };
+
+        existing.term = item.term;
+        existing.lastOutcome = outcome;
+        existing.lastSeenAt = nowMs;
+        if (outcome === "solo") {
+          existing.masteredCount = (existing.masteredCount || 0) + 1;
+          existing.needsReview = false;
+        } else {
+          existing.needsReview = true;
+        }
+
+        next.items[key] = existing;
+        next.lastPracticedAt = nowMs;
+        return next;
+      }
+
+      function getTrickyQuestionIds(progress, bank) {
+        var itemsMap = progress && progress.items ? progress.items : {};
+        var ids = [];
+        var i;
+        var entry;
+        for (i = 0; i < bank.length; i += 1) {
+          entry = itemsMap[String(bank[i].id)];
+          if (entry && entry.needsReview === true) {
+            ids.push(bank[i].id);
+          }
+        }
+        return ids;
+      }
+
+      function formatLastPracticed(lastPracticedAt, nowMs) {
+        var hours;
+        var days;
+        if (typeof lastPracticedAt !== "number" || !isFinite(lastPracticedAt)) {
+          return "";
+        }
+        hours = Math.max(0, (nowMs - lastPracticedAt) / 3600000);
+        if (hours < 20) return "Practiced today";
+        if (hours < 44) return "Practiced yesterday";
+        days = Math.round(hours / 24);
+        return "Practiced " + days + " days ago";
+      }
+
+      function splitParts(n) {
+        var digits = String(Math.abs(Math.trunc(n))).split("");
+        var len = digits.length;
+        var parts = [];
+        var i;
+        var d;
+        for (i = 0; i < len; i += 1) {
+          d = Number(digits[i]);
+          if (d !== 0) {
+            parts.push(d * Math.pow(10, len - 1 - i));
+          }
+        }
+        return parts;
+      }
+
+      function boxPartials(multiplicand, multiplier) {
+        var parts = splitParts(multiplicand);
+        var cells = parts.map(function (p) { return p * multiplier; });
+        var product = cells.reduce(function (a, b) { return a + b; }, 0);
+        return { parts: parts, cells: cells, product: product };
+      }
+
+      if (typeof window === "undefined" || typeof document === "undefined") {
+        if (typeof module !== "undefined" && module.exports) {
+          module.exports = {
+            QUIZ_ID: QUIZ_ID,
+            STORAGE_KEY: STORAGE_KEY,
+            QUESTION_BANK: QUESTION_BANK,
+            resolveTheme: resolveTheme,
+            shuffleInterleaved: shuffleInterleaved,
+            requeueItem: requeueItem,
+            createEmptyProgress: createEmptyProgress,
+            recordOutcome: recordOutcome,
+            getTrickyQuestionIds: getTrickyQuestionIds,
+            formatLastPracticed: formatLastPracticed,
+            splitParts: splitParts,
+            boxPartials: boxPartials
+          };
+        }
+        return;
+      }
+
+      function readStoredTheme() {
+        try {
+          return window.localStorage.getItem(THEME_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveStoredTheme(theme) {
+        try {
+          window.localStorage.setItem(THEME_KEY, theme);
+        } catch (err) {
+          // Ignore storage errors when localStorage is unavailable.
+        }
+      }
+
+      function loadProgress() {
+        var raw;
+        var parsed;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyProgress(QUESTION_BANK.length);
+          parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.items) {
+            return createEmptyProgress(QUESTION_BANK.length);
+          }
+          parsed.v = 1;
+          parsed.totalQuestions = QUESTION_BANK.length;
+          return parsed;
+        } catch (err) {
+          return createEmptyProgress(QUESTION_BANK.length);
+        }
+      }
+
+      function saveProgress(progress) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (err) {
+          // Ignore storage errors in private browsing or restricted contexts.
+        }
+      }
+
+      function clearSavedProgress() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage errors.
+        }
+      }
+
+      var state = {
+        mode: "mc",
+        thinkFirst: true,
+        isSmartReview: false,
+        queue: [],
+        index: 0,
+        uniqueTotal: 0,
+        soloIds: new Set(),
+        resolvedIds: new Set(),
+        stillTrickyMap: {},
+        retryCounts: {},
+        answered: false,
+        hintLevel: 0,
+        currentOptions: [],
+        lastAttemptItem: null,
+        lastAttemptQueued: false,
+        progress: loadProgress(),
+        resetArmed: false,
+        theme: "light"
+      };
+
+      var el = {
+        themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        themeColorMeta: document.getElementById("theme-color-meta"),
+        themeStatus: document.getElementById("theme-status"),
+        emptyCard: document.getElementById("empty-card"),
+        startCard: document.getElementById("start-card"),
+        historyBanner: document.getElementById("history-banner"),
+        modeMcBtn: document.getElementById("mode-mc-btn"),
+        modeRecallBtn: document.getElementById("mode-recall-btn"),
+        thinkFirstRow: document.getElementById("think-first-row"),
+        thinkFirstToggle: document.getElementById("think-first-toggle"),
+        startSmartBtn: document.getElementById("start-smart-btn"),
+        startFullBtn: document.getElementById("start-full-btn"),
+        resetProgressBtn: document.getElementById("reset-progress-btn"),
+        exampleBox: document.getElementById("example-box"),
+        boxWrap: document.getElementById("box-wrap"),
+
+        statusCard: document.getElementById("status-card"),
+        progressText: document.getElementById("progress-text"),
+        roundPill: document.getElementById("round-pill"),
+        remainingText: document.getElementById("remaining-text"),
+        menuBtn: document.getElementById("menu-btn"),
+        progressFill: document.getElementById("progress-fill"),
+
+        quizCard: document.getElementById("quiz-card"),
+        questionText: document.getElementById("question-text"),
+        hintBtn: document.getElementById("hint-btn"),
+        hintBox: document.getElementById("hint-box"),
+        hintLine1: document.getElementById("hint-line-1"),
+        hintLine2: document.getElementById("hint-line-2"),
+        thinkBox: document.getElementById("think-box"),
+        revealChoicesBtn: document.getElementById("reveal-choices-btn"),
+        optionsList: document.getElementById("options-list"),
+        recallBox: document.getElementById("recall-box"),
+        revealAnswerBtn: document.getElementById("reveal-answer-btn"),
+        recallAnswerWrap: document.getElementById("recall-answer-wrap"),
+        recallAnswerTitle: document.getElementById("recall-answer-title"),
+        recallAnswerBody: document.getElementById("recall-answer-body"),
+        recallKnewBtn: document.getElementById("recall-knew-btn"),
+        recallAgainBtn: document.getElementById("recall-again-btn"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackBody: document.getElementById("feedback-body"),
+        guessRow: document.getElementById("guess-row"),
+        guessBtn: document.getElementById("guess-btn"),
+        nextBtn: document.getElementById("next-btn"),
+
+        summaryCard: document.getElementById("summary-card"),
+        summaryScore: document.getElementById("summary-score"),
+        summaryMessage: document.getElementById("summary-message"),
+        retryMissedBtn: document.getElementById("retry-missed-btn"),
+        tryRecallBtn: document.getElementById("try-recall-btn"),
+        backMenuBtn: document.getElementById("back-menu-btn"),
+        missedSection: document.getElementById("missed-section"),
+        missedList: document.getElementById("missed-list")
+      };
+
+      function announceTheme(message) {
+        if (!el.themeStatus) return;
+        el.themeStatus.textContent = "";
+        window.setTimeout(function () {
+          el.themeStatus.textContent = message;
+        }, 20);
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        el.themeToggleBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        if (el.themeColorMeta) {
+          el.themeColorMeta.setAttribute("content", theme === "dark" ? "#161412" : "#f6f4ef");
+        }
+      }
+
+      function initTheme() {
+        var prefersDark = typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(resolveTheme(readStoredTheme(), prefersDark));
+      }
+
+      function bindSystemThemeListener() {
+        var mediaQuery;
+        var handler;
+        if (typeof window.matchMedia !== "function") {
+          return;
+        }
+        mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        handler = function () {
+          var stored = readStoredTheme();
+          if (stored !== "dark" && stored !== "light") {
+            initTheme();
+          }
+        };
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", handler);
+        } else if (typeof mediaQuery.addListener === "function") {
+          mediaQuery.addListener(handler);
+        }
+      }
+
+      function renderBox(container, item, opts) {
+        var parts = splitParts(item.multiplicand);
+        var trueCells = parts.map(function (p) { return p * item.multiplier; });
+        var displayCells = opts && opts.displayCells ? opts.displayCells : trueCells;
+        var displayParts = opts && opts.displayParts ? opts.displayParts : parts;
+        var label = opts && opts.labelSuffix ? opts.labelSuffix : "";
+
+        var frame = document.createElement("div");
+        frame.className = "box-frame";
+        frame.setAttribute("aria-label", "Box diagram for " + item.multiplicand + " times " + item.multiplier + label);
+
+        var table = document.createElement("table");
+        table.className = "box-table";
+
+        var thead = document.createElement("thead");
+        var headRow = document.createElement("tr");
+        var cornerTh = document.createElement("th");
+        cornerTh.textContent = "x " + item.multiplier;
+        cornerTh.setAttribute("scope", "col");
+        headRow.appendChild(cornerTh);
+        displayParts.forEach(function (p) {
+          var th = document.createElement("th");
+          th.setAttribute("scope", "col");
+          th.textContent = typeof p === "number" ? String(p) : p;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        var bodyRow = document.createElement("tr");
+        var multCell = document.createElement("td");
+        multCell.className = "box-mult";
+        multCell.textContent = String(item.multiplier);
+        bodyRow.appendChild(multCell);
+        displayCells.forEach(function (cell, idx) {
+          var td = document.createElement("td");
+          td.className = "box-cell";
+          if (opts && opts.askedIndex === idx) {
+            td.className += " is-asked";
+            td.setAttribute("aria-label", "Highlighted cell, under " + parts[idx]);
+          }
+          if (opts && opts.revealWrongIndex === idx) {
+            td.className += " is-wrong-cell";
+            td.setAttribute("aria-label", "Cell under " + parts[idx] + ", shown as " + cell);
+          }
+          td.textContent = String(cell);
+          bodyRow.appendChild(td);
+        });
+        tbody.appendChild(bodyRow);
+        table.appendChild(tbody);
+        frame.appendChild(table);
+
+        if (opts && opts.eqText) {
+          var eq = document.createElement("p");
+          eq.className = "box-eq";
+          eq.textContent = opts.eqText;
+          frame.appendChild(eq);
+        }
+
+        container.textContent = "";
+        container.appendChild(frame);
+      }
+
+      function cellText(item) {
+        var parts = splitParts(item.multiplicand);
+        return parts.map(function (p) { return p + " x " + item.multiplier; }).join(", ") + ".";
+      }
+
+      function renderExampleBox() {
+        var example = { multiplicand: 342, multiplier: 3 };
+        var b = boxPartials(example.multiplicand, example.multiplier);
+        var eq = "342 = " + b.parts.join(" + ") + ". Cells: " + b.cells.join(" + ") + " = " + b.product + ".";
+        renderBox(el.exampleBox, example, { eqText: eq, labelSuffix: " example" });
+      }
+
+      function renderQuestionBox(item) {
+        if (item.kind === "product") {
+          var partsP = splitParts(item.multiplicand);
+          renderBox(el.boxWrap, item, {
+            displayCells: partsP.map(function () { return "?"; })
+          });
+        } else if (item.kind === "split") {
+          var parts = splitParts(item.multiplicand);
+          renderBox(el.boxWrap, item, {
+            displayCells: parts.map(function () { return "?"; }),
+            displayParts: parts.map(function () { return "?"; }),
+            labelSuffix: " split"
+          });
+        } else if (item.kind === "cell") {
+          var partsC = splitParts(item.multiplicand);
+          var trueC = partsC.map(function (p) { return p * item.multiplier; });
+          var dispC = trueC.map(function (v, idx) {
+            return idx === item.askedIndex ? "?" : String(v);
+          });
+          renderBox(el.boxWrap, item, { displayCells: dispC, askedIndex: item.askedIndex });
+        } else if (item.kind === "add") {
+          var partsA = splitParts(item.multiplicand);
+          var cellsA = partsA.map(function (p) { return p * item.multiplier; });
+          var eqA = item.multiplicand + " x " + item.multiplier + ": " + cellsA.join(" + ") + " = ?";
+          renderBox(el.boxWrap, item, { eqText: eqA, labelSuffix: " cells to add" });
+        } else if (item.kind === "error") {
+          renderBox(el.boxWrap, item, {
+            displayCells: item.shownCells,
+            labelSuffix: " with one wrong cell"
+          });
+        } else {
+          el.boxWrap.textContent = "";
+        }
+      }
+
+      function renderStartScreen() {
+        var nowMs = Date.now();
+        var trickyIds;
+        var when;
+
+        if (!Array.isArray(QUESTION_BANK) || QUESTION_BANK.length === 0) {
+          el.emptyCard.classList.remove("hidden");
+          el.startCard.classList.add("hidden");
+          el.statusCard.classList.add("hidden");
+          el.quizCard.classList.add("hidden");
+          el.summaryCard.classList.add("hidden");
+          return;
+        }
+
+        el.emptyCard.classList.add("hidden");
+        trickyIds = getTrickyQuestionIds(state.progress, QUESTION_BANK);
+        when = formatLastPracticed(state.progress.lastPracticedAt, nowMs);
+
+        state.resetArmed = false;
+        el.resetProgressBtn.classList.remove("is-armed");
+        el.resetProgressBtn.textContent = "Reset saved progress";
+
+        el.startCard.classList.remove("hidden");
+        el.statusCard.classList.add("hidden");
+        el.quizCard.classList.add("hidden");
+        el.summaryCard.classList.add("hidden");
+
+        el.modeMcBtn.setAttribute("aria-pressed", state.mode === "mc" ? "true" : "false");
+        el.modeRecallBtn.setAttribute("aria-pressed", state.mode === "recall" ? "true" : "false");
+        el.thinkFirstRow.classList.toggle("hidden", state.mode !== "mc");
+
+        if (when) {
+          el.historyBanner.classList.remove("hidden", "is-clear");
+          if (trickyIds.length > 0) {
+            el.historyBanner.textContent =
+              when + " \u00b7 " + trickyIds.length + " tricky " +
+              (trickyIds.length === 1 ? "question" : "questions") + " ready for review";
+          } else {
+            el.historyBanner.classList.add("is-clear");
+            el.historyBanner.textContent = when + " \u00b7 All " + QUESTION_BANK.length + " questions mastered solo.";
+          }
+          el.resetProgressBtn.classList.remove("hidden");
+        } else {
+          el.historyBanner.classList.add("hidden");
+          el.resetProgressBtn.classList.add("hidden");
+        }
+
+        if (trickyIds.length > 0) {
+          el.startSmartBtn.classList.remove("hidden");
+          el.startSmartBtn.textContent = "Quick Smart Review (" + trickyIds.length + " tricky)";
+          el.startFullBtn.className = "btn-secondary";
+          el.startFullBtn.textContent = "Full Quiz (All " + QUESTION_BANK.length + ")";
+        } else {
+          el.startSmartBtn.classList.add("hidden");
+          el.startFullBtn.className = "btn-primary";
+          el.startFullBtn.textContent = "Start Practice (All " + QUESTION_BANK.length + ")";
+        }
+      }
+
+      function getModePillLabel() {
+        if (state.isSmartReview) return "Smart Review";
+        if (state.mode === "recall") return "Recall Check";
+        return state.thinkFirst ? "Think First \u2022 MC" : "Multiple Choice";
+      }
+
+      function startRound(questions, isSmartReview) {
+        if (!Array.isArray(questions) || questions.length === 0) {
+          renderStartScreen();
+          return;
+        }
+        state.isSmartReview = Boolean(isSmartReview);
+        state.queue = shuffleInterleaved(questions);
+        state.index = 0;
+        state.uniqueTotal = questions.length;
+        state.soloIds = new Set();
+        state.resolvedIds = new Set();
+        state.stillTrickyMap = {};
+        state.retryCounts = {};
+        state.answered = false;
+        state.hintLevel = 0;
+
+        el.startCard.classList.add("hidden");
+        el.summaryCard.classList.add("hidden");
+        el.statusCard.classList.remove("hidden");
+        el.quizCard.classList.remove("hidden");
+
+        renderQuestion();
+      }
+
+      function updateStatus() {
+        var remaining = Math.max(0, state.queue.length - state.index - (state.answered ? 1 : 0));
+        var pct = state.uniqueTotal > 0
+          ? Math.round((state.resolvedIds.size / state.uniqueTotal) * 100)
+          : 0;
+
+        el.progressText.textContent = "Solo mastered: " + state.soloIds.size + " of " + state.uniqueTotal;
+        el.roundPill.textContent = getModePillLabel();
+        el.remainingText.textContent = "Left: " + remaining;
+        el.progressFill.style.width = pct + "%";
+      }
+
+      function renderQuestion() {
+        var item = state.queue[state.index];
+        var i;
+
+        state.answered = false;
+        state.hintLevel = 0;
+        state.lastAttemptItem = item;
+        state.lastAttemptQueued = false;
+        state.currentOptions = shuffle(item.options);
+
+        updateStatus();
+
+        el.questionText.textContent = item.stem;
+        renderQuestionBox(item);
+
+        el.hintBtn.disabled = false;
+        el.hintBtn.textContent = "Hint 1 (Gentle Nudge)";
+        el.hintBtn.setAttribute("aria-expanded", "false");
+        el.hintBox.classList.add("hidden");
+        el.hintLine1.classList.add("hidden");
+        el.hintLine2.classList.add("hidden");
+        el.hintLine1.textContent = "Hint 1: " + item.hints[0];
+        el.hintLine2.textContent = "Hint 2: " + item.hints[1];
+
+        el.feedbackBox.classList.add("hidden");
+        el.feedbackBox.classList.remove("is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+        el.guessBtn.disabled = false;
+        el.guessBtn.textContent = "I guessed. Practice this again";
+        el.nextBtn.classList.add("hidden");
+
+        el.optionsList.textContent = "";
+        for (i = 0; i < state.currentOptions.length; i += 1) {
+          (function (choiceText, letter) {
+            var btn = document.createElement("button");
+            var badge = document.createElement("span");
+            var label = document.createElement("span");
+
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("data-choice", choiceText);
+
+            badge.className = "option-letter";
+            badge.textContent = letter;
+
+            label.textContent = choiceText;
+
+            btn.appendChild(badge);
+            btn.appendChild(label);
+            btn.addEventListener("click", function () {
+              handleMcAnswer(choiceText);
+            });
+
+            el.optionsList.appendChild(btn);
+          }(state.currentOptions[i], LETTERS[i]));
+        }
+
+        if (state.mode === "recall") {
+          el.thinkBox.classList.add("hidden");
+          el.optionsList.classList.add("hidden");
+          el.recallBox.classList.remove("hidden");
+          el.revealAnswerBtn.classList.remove("hidden");
+          el.recallAnswerWrap.classList.add("hidden");
+          el.recallAnswerTitle.textContent = "Answer: " + item.answer;
+          el.recallAnswerBody.textContent = item.rationale;
+        } else {
+          el.recallBox.classList.add("hidden");
+          if (state.thinkFirst) {
+            el.thinkBox.classList.remove("hidden");
+            el.optionsList.classList.add("hidden");
+          } else {
+            el.thinkBox.classList.add("hidden");
+            el.optionsList.classList.remove("hidden");
+          }
+        }
+      }
+
+      function applyOutcome(item, outcome) {
+        var retriesUsed = state.retryCounts[item.id] || 0;
+        var requeued = false;
+
+        state.progress = recordOutcome(state.progress, item, outcome, Date.now());
+        saveProgress(state.progress);
+
+        if (outcome === "solo") {
+          state.soloIds.add(item.id);
+          state.resolvedIds.add(item.id);
+          delete state.stillTrickyMap[item.id];
+        } else {
+          state.stillTrickyMap[item.id] = item;
+          if (retriesUsed < MAX_ROUND_RETRIES) {
+            state.retryCounts[item.id] = retriesUsed + 1;
+            state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+            requeued = true;
+          } else {
+            state.resolvedIds.add(item.id);
+          }
+        }
+
+        state.lastAttemptQueued = requeued;
+        return requeued;
+      }
+
+      function setNextButtonLabel() {
+        el.nextBtn.textContent = state.index + 1 >= state.queue.length ? "See Results" : "Next Question";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function handleMcAnswer(selectedText) {
+        var item;
+        var isCorrect;
+        var outcome;
+        var requeued;
+        var buttons;
+        var i;
+        var btn;
+        var choice;
+
+        if (state.answered) return;
+        state.answered = true;
+
+        item = state.queue[state.index];
+        isCorrect = selectedText === item.answer;
+        if (isCorrect) {
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
+        } else {
+          outcome = "missed";
+        }
+
+        requeued = applyOutcome(item, outcome);
+
+        if (item.kind === "error") {
+          renderBox(el.boxWrap, item, {
+            displayCells: item.shownCells,
+            revealWrongIndex: item.wrongIndex,
+            labelSuffix: " with one wrong cell"
+          });
+        }
+
+        buttons = el.optionsList.querySelectorAll(".option-btn");
+        for (i = 0; i < buttons.length; i += 1) {
+          btn = buttons[i];
+          choice = btn.getAttribute("data-choice");
+          btn.disabled = true;
+          if (choice === item.answer) {
+            btn.classList.add("is-correct");
+          } else if (choice === selectedText && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        }
+
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
+
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Nice job. That's " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale;
+          el.feedbackBox.classList.add("is-correct");
+          el.guessRow.classList.remove("hidden");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Got " + item.answer + " with a hint.";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions so you can nail it solo."
+            : "");
+          el.feedbackBox.classList.add("is-hinted");
+          el.guessRow.classList.add("hidden");
+        } else {
+          el.feedbackTitle.textContent = "Not quite. The right answer is " + item.answer + ".";
+          el.feedbackBody.textContent = item.rationale + (requeued
+            ? " We'll bring this back in a few questions for another try."
+            : "");
+          el.feedbackBox.classList.add("is-wrong");
+          el.guessRow.classList.add("hidden");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
+      }
+
+      function handleRecallResponse(knewIt) {
+        var item;
+        var outcome;
+        var requeued;
+
+        if (state.answered) return;
+        state.answered = true;
+
+        item = state.queue[state.index];
+        if (knewIt) {
+          outcome = state.hintLevel > 0 ? "hinted" : "solo";
+        } else {
+          outcome = "missed";
+        }
+
+        requeued = applyOutcome(item, outcome);
+        el.recallKnewBtn.disabled = true;
+        el.recallAgainBtn.disabled = true;
+
+        el.feedbackBox.classList.remove("hidden", "is-correct", "is-hinted", "is-wrong");
+        el.guessRow.classList.add("hidden");
+
+        if (outcome === "solo") {
+          el.feedbackTitle.textContent = "Locked in. Marked as mastered solo.";
+          el.feedbackBody.textContent = "Active recall without choices builds strong long-term memory.";
+          el.feedbackBox.classList.add("is-correct");
+        } else if (outcome === "hinted") {
+          el.feedbackTitle.textContent = "Good recall with a hint.";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you can try recalling it without a hint."
+            : "Keep this on your review list for next session.";
+          el.feedbackBox.classList.add("is-hinted");
+        } else {
+          el.feedbackTitle.textContent = "Flagged for practice.";
+          el.feedbackBody.textContent = requeued
+            ? "We'll bring this back in a few questions so you get another fresh try."
+            : "It's saved on your review list for your next short session.";
+          el.feedbackBox.classList.add("is-wrong");
+        }
+
+        updateStatus();
+        setNextButtonLabel();
+      }
+
+      function renderSummary() {
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
+        var i;
+        var item;
+        var li;
+        var termSpan;
+        var textNode;
+
+        state.progress.sessionsCompleted = (state.progress.sessionsCompleted || 0) + 1;
+        state.progress.lastPracticedAt = Date.now();
+        saveProgress(state.progress);
+
+        el.statusCard.classList.add("hidden");
+        el.quizCard.classList.add("hidden");
+        el.summaryCard.classList.remove("hidden");
+
+        el.summaryScore.textContent = state.soloIds.size + " / " + state.uniqueTotal + " mastered solo";
+
+        if (trickyItems.length === 0) {
+          el.summaryMessage.textContent =
+            "Clean sweep! You answered every question in this round solo without hints.";
+          el.retryMissedBtn.classList.add("hidden");
+          el.missedSection.classList.add("hidden");
+          el.tryRecallBtn.classList.toggle("hidden", state.mode === "recall");
+        } else {
+          el.summaryMessage.textContent =
+            "Solid practice. " + trickyItems.length +
+            (trickyItems.length === 1 ? " item still needs" : " items still need") +
+            " another solo try (saved for your next Quick Smart Review too).";
+          el.retryMissedBtn.classList.remove("hidden");
+          el.retryMissedBtn.textContent = "Retry Tricky Items (" + trickyItems.length + ")";
+          el.tryRecallBtn.classList.add("hidden");
+          el.missedSection.classList.remove("hidden");
+        }
+
+        el.missedList.textContent = "";
+        for (i = 0; i < trickyItems.length; i += 1) {
+          item = trickyItems[i];
+          li = document.createElement("li");
+          li.className = "missed-item";
+
+          termSpan = document.createElement("span");
+          termSpan.className = "missed-term";
+          termSpan.textContent = item.label + ": ";
+
+          textNode = document.createTextNode(item.rationale);
+
+          li.appendChild(termSpan);
+          li.appendChild(textNode);
+          el.missedList.appendChild(li);
+        }
+      }
+
+      el.themeToggleBtn.addEventListener("click", function () {
+        var next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        saveStoredTheme(next);
+        announceTheme(next === "dark" ? "Dark mode on." : "Dark mode off.");
+      });
+
+      el.modeMcBtn.addEventListener("click", function () {
+        state.mode = "mc";
+        renderStartScreen();
+      });
+
+      el.modeRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
+        renderStartScreen();
+      });
+
+      el.thinkFirstToggle.addEventListener("change", function () {
+        state.thinkFirst = Boolean(el.thinkFirstToggle.checked);
+      });
+
+      el.startSmartBtn.addEventListener("click", function () {
+        var trickyIds = new Set(getTrickyQuestionIds(state.progress, QUESTION_BANK));
+        var trickyQuestions = QUESTION_BANK.filter(function (q) {
+          return trickyIds.has(q.id);
+        });
+        if (trickyQuestions.length > 0) {
+          startRound(trickyQuestions, true);
+        }
+      });
+
+      el.startFullBtn.addEventListener("click", function () {
+        startRound(QUESTION_BANK, false);
+      });
+
+      el.resetProgressBtn.addEventListener("click", function () {
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          el.resetProgressBtn.classList.add("is-armed");
+          el.resetProgressBtn.textContent = "Tap again to clear saved progress";
+          return;
+        }
+        clearSavedProgress();
+        state.progress = createEmptyProgress(QUESTION_BANK.length);
+        renderStartScreen();
+      });
+
+      el.menuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      el.hintBtn.addEventListener("click", function () {
+        if (state.hintLevel === 0) {
+          state.hintLevel = 1;
+          el.hintBox.classList.remove("hidden");
+          el.hintLine1.classList.remove("hidden");
+          el.hintBtn.textContent = "Hint 2 (Stronger Clue)";
+          el.hintBtn.setAttribute("aria-expanded", "true");
+        } else if (state.hintLevel === 1) {
+          state.hintLevel = 2;
+          el.hintLine2.classList.remove("hidden");
+          el.hintBtn.textContent = "All hints shown";
+          el.hintBtn.disabled = true;
+        }
+      });
+
+      el.revealChoicesBtn.addEventListener("click", function () {
+        var firstOption;
+        el.thinkBox.classList.add("hidden");
+        el.optionsList.classList.remove("hidden");
+        firstOption = el.optionsList.querySelector(".option-btn");
+        if (firstOption) {
+          firstOption.focus();
+        }
+      });
+
+      el.revealAnswerBtn.addEventListener("click", function () {
+        el.revealAnswerBtn.classList.add("hidden");
+        el.recallAnswerWrap.classList.remove("hidden");
+        el.recallKnewBtn.disabled = false;
+        el.recallAgainBtn.disabled = false;
+      });
+
+      el.recallKnewBtn.addEventListener("click", function () {
+        handleRecallResponse(true);
+      });
+
+      el.recallAgainBtn.addEventListener("click", function () {
+        handleRecallResponse(false);
+      });
+
+      el.guessBtn.addEventListener("click", function () {
+        var item = state.lastAttemptItem;
+        var entry;
+        var retriesUsed;
+        if (!item) return;
+
+        state.soloIds.delete(item.id);
+        state.resolvedIds.delete(item.id);
+        state.stillTrickyMap[item.id] = item;
+
+        entry = state.progress.items && state.progress.items[String(item.id)];
+        if (entry && entry.masteredCount > 0) {
+          entry.masteredCount -= 1;
+        }
+        state.progress = recordOutcome(state.progress, item, "guessed", Date.now());
+        saveProgress(state.progress);
+
+        retriesUsed = state.retryCounts[item.id] || 0;
+        if (!state.lastAttemptQueued && retriesUsed < MAX_ROUND_RETRIES) {
+          state.retryCounts[item.id] = retriesUsed + 1;
+          state.queue = requeueItem(state.queue, state.index, item, REQUEUE_SPACING);
+          state.lastAttemptQueued = true;
+        } else if (retriesUsed >= MAX_ROUND_RETRIES) {
+          state.resolvedIds.add(item.id);
+        }
+
+        el.guessBtn.disabled = true;
+        el.guessBtn.textContent = "Added back for another try";
+        el.feedbackBox.classList.remove("is-correct");
+        el.feedbackBox.classList.add("is-hinted");
+        el.feedbackTitle.textContent = "Good catch. Flagged to practice again.";
+        el.feedbackBody.textContent = state.lastAttemptQueued
+          ? item.rationale + " We'll bring this back in a few questions so you can confirm you know it."
+          : item.rationale;
+
+        updateStatus();
+        setNextButtonLabel();
+      });
+
+      el.nextBtn.addEventListener("click", function () {
+        if (state.index + 1 < state.queue.length) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          renderSummary();
+        }
+      });
+
+      el.retryMissedBtn.addEventListener("click", function () {
+        var trickyItems = Object.keys(state.stillTrickyMap).map(function (id) {
+          return state.stillTrickyMap[id];
+        });
+        if (trickyItems.length > 0) {
+          startRound(trickyItems, true);
+        }
+      });
+
+      el.tryRecallBtn.addEventListener("click", function () {
+        state.mode = "recall";
+        startRound(QUESTION_BANK, false);
+      });
+
+      el.backMenuBtn.addEventListener("click", function () {
+        renderStartScreen();
+      });
+
+      window.addEventListener("pageshow", function () {
+        initTheme();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          initTheme();
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === THEME_KEY || e.key === null) {
+          initTheme();
+        }
+      });
+
+      initTheme();
+      bindSystemThemeListener();
+      renderExampleBox();
+      renderStartScreen();
+    }());
+  </script>
+</body>
+</html>
