@@ -569,6 +569,60 @@
       color: var(--text-muted);
     }
 
+    .box-input {
+      width: 100%;
+      min-width: 52px;
+      min-height: 44px;
+      padding: 6px 8px;
+      border: 2px solid var(--control-border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .box-input:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .box-input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .box-input.is-right {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .box-input.is-wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .box-input:disabled {
+      opacity: 0.75;
+    }
+
+    .typed-status {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .typed-status.is-success {
+      color: var(--ok-text);
+    }
+
+    .typed-status.is-retry {
+      color: var(--bad-text);
+    }
+
     .box-eq {
       margin: 10px 0 0;
       font-size: 0.95rem;
@@ -1069,9 +1123,11 @@
         </div>
 
         <div id="think-box" class="think-box hidden">
-          <p class="think-prompt">Try working the box in your head first, then tap below to check the choices.</p>
-          <button id="reveal-choices-btn" type="button" class="btn-primary">Show Choices</button>
+          <p id="think-prompt" class="think-prompt">Fill in the empty boxes, then tap below to check your work and see the choices.</p>
+          <button id="check-boxes-btn" type="button" class="btn-primary">Check My Boxes</button>
         </div>
+
+        <div id="typed-status" class="hidden" role="status"></div>
 
         <div id="options-list" class="options hidden" role="group" aria-label="Answer choices"></div>
 
@@ -1600,6 +1656,53 @@
         return { parts: parts, cells: cells, product: product };
       }
 
+      function parseTypedNumber(raw) {
+        var text = String(raw == null ? "" : raw).replace(/,/g, "").trim();
+        if (!/^\d+$/.test(text)) return NaN;
+        return Number(text);
+      }
+
+      function expectedTypedValues(item) {
+        var bp;
+        if (!item) return null;
+        if (item.kind === "product") {
+          bp = boxPartials(item.multiplicand, item.multiplier);
+          return bp.cells;
+        }
+        if (item.kind === "split") {
+          return splitParts(item.multiplicand);
+        }
+        if (item.kind === "cell") {
+          bp = boxPartials(item.multiplicand, item.multiplier);
+          return [bp.cells[item.askedIndex]];
+        }
+        return null;
+      }
+
+      function gradeTypedEntry(item, rawValues) {
+        var expected = expectedTypedValues(item);
+        var results;
+        var allRight = true;
+        var i;
+        if (!expected || !Array.isArray(rawValues)) return null;
+        results = expected.map(function (exp, idx) {
+          var raw = rawValues[idx];
+          var text = String(raw == null ? "" : raw).trim();
+          var parsed = parseTypedNumber(raw);
+          var isRight = !Number.isNaN(parsed) && parsed === exp;
+          if (!isRight) allRight = false;
+          return {
+            index: idx,
+            expected: exp,
+            raw: raw,
+            parsed: parsed,
+            isRight: isRight,
+            isEmpty: text === ""
+          };
+        });
+        return { expected: expected, results: results, allRight: allRight };
+      }
+
       if (typeof window === "undefined" || typeof document === "undefined") {
         if (typeof module !== "undefined" && module.exports) {
           module.exports = {
@@ -1614,7 +1717,10 @@
             getTrickyQuestionIds: getTrickyQuestionIds,
             formatLastPracticed: formatLastPracticed,
             splitParts: splitParts,
-            boxPartials: boxPartials
+            boxPartials: boxPartials,
+            parseTypedNumber: parseTypedNumber,
+            expectedTypedValues: expectedTypedValues,
+            gradeTypedEntry: gradeTypedEntry
           };
         }
         return;
@@ -1682,6 +1788,7 @@
         stillTrickyMap: {},
         retryCounts: {},
         answered: false,
+        boxesChecked: false,
         hintLevel: 0,
         currentOptions: [],
         lastAttemptItem: null,
@@ -1722,7 +1829,9 @@
         hintLine1: document.getElementById("hint-line-1"),
         hintLine2: document.getElementById("hint-line-2"),
         thinkBox: document.getElementById("think-box"),
-        revealChoicesBtn: document.getElementById("reveal-choices-btn"),
+        thinkPrompt: document.getElementById("think-prompt"),
+        checkBoxesBtn: document.getElementById("check-boxes-btn"),
+        typedStatus: document.getElementById("typed-status"),
         optionsList: document.getElementById("options-list"),
         recallBox: document.getElementById("recall-box"),
         revealAnswerBtn: document.getElementById("reveal-answer-btn"),
@@ -1796,6 +1905,7 @@
         var trueCells = parts.map(function (p) { return p * item.multiplier; });
         var displayCells = opts && opts.displayCells ? opts.displayCells : trueCells;
         var displayParts = opts && opts.displayParts ? opts.displayParts : parts;
+        var typed = opts && opts.typed ? opts.typed : null;
         var label = opts && opts.labelSuffix ? opts.labelSuffix : "";
 
         var frame = document.createElement("div");
@@ -1811,10 +1921,26 @@
         cornerTh.textContent = "x " + item.multiplier;
         cornerTh.setAttribute("scope", "col");
         headRow.appendChild(cornerTh);
-        displayParts.forEach(function (p) {
+        displayParts.forEach(function (p, idx) {
           var th = document.createElement("th");
           th.setAttribute("scope", "col");
-          th.textContent = typeof p === "number" ? String(p) : p;
+          if (typed && typed.tops && typed.tops[idx]) {
+            var topInput = document.createElement("input");
+            topInput.type = "text";
+            topInput.inputMode = "numeric";
+            topInput.className = "box-input";
+            topInput.setAttribute("data-typed-top", String(idx));
+            topInput.setAttribute("aria-label", typed.topLabels[idx]);
+            if (typeof typed.topValues[idx] === "string") {
+              topInput.value = typed.topValues[idx];
+            }
+            if (typed.disabled || (typed.topDisabled && typed.topDisabled[idx])) topInput.disabled = true;
+            if (typed.topRight && typed.topRight[idx]) topInput.classList.add("is-right");
+            if (typed.topWrong && typed.topWrong[idx]) topInput.classList.add("is-wrong");
+            th.appendChild(topInput);
+          } else {
+            th.textContent = typeof p === "number" ? String(p) : p;
+          }
           headRow.appendChild(th);
         });
         thead.appendChild(headRow);
@@ -1837,7 +1963,23 @@
             td.className += " is-wrong-cell";
             td.setAttribute("aria-label", "Cell under " + parts[idx] + ", shown as " + cell);
           }
-          td.textContent = String(cell);
+          if (typed && typed.cells && typed.cells[idx]) {
+            var cellInput = document.createElement("input");
+            cellInput.type = "text";
+            cellInput.inputMode = "numeric";
+            cellInput.className = "box-input";
+            cellInput.setAttribute("data-typed-cell", String(idx));
+            cellInput.setAttribute("aria-label", typed.cellLabels[idx]);
+            if (typeof typed.cellValues[idx] === "string") {
+              cellInput.value = typed.cellValues[idx];
+            }
+            if (typed.disabled || (typed.cellDisabled && typed.cellDisabled[idx])) cellInput.disabled = true;
+            if (typed.cellRight && typed.cellRight[idx]) cellInput.classList.add("is-right");
+            if (typed.cellWrong && typed.cellWrong[idx]) cellInput.classList.add("is-wrong");
+            td.appendChild(cellInput);
+          } else {
+            td.textContent = String(cell);
+          }
           bodyRow.appendChild(td);
         });
         tbody.appendChild(bodyRow);
@@ -1867,26 +2009,81 @@
         renderBox(el.exampleBox, example, { eqText: eq, labelSuffix: " example" });
       }
 
-      function renderQuestionBox(item) {
+      function typedConfigFor(item) {
+        var parts = splitParts(item.multiplicand);
+        var placeNames = { 10000: "ten thousands", 1000: "thousands", 100: "hundreds", 10: "tens", 1: "ones" };
+        var k;
+        var config;
         if (item.kind === "product") {
-          var partsP = splitParts(item.multiplicand);
+          config = {
+            cells: parts.map(function () { return true; }),
+            cellValues: parts.map(function () { return ""; }),
+            cellLabels: parts.map(function (p) { return p + " times " + item.multiplier + ". Type the cell under " + p + "."; }),
+            labelSuffix: " with empty cells to fill in"
+          };
+        } else if (item.kind === "split") {
+          config = {
+            tops: parts.map(function () { return true; }),
+            topValues: parts.map(function () { return ""; }),
+            topLabels: parts.map(function (p) {
+              for (k in placeNames) {
+                if (placeNames.hasOwnProperty(k) && p % Number(k) === 0 && p / Number(k) < 10) {
+                  return "Type the " + placeNames[k] + " part of " + item.multiplicand + ".";
+                }
+              }
+              return "Type one part of " + item.multiplicand + " along the top.";
+            }),
+            cells: parts.map(function () { return false; }),
+            cellValues: parts.map(function () { return ""; }),
+            cellLabels: parts.map(function () { return ""; }),
+            labelSuffix: " split with empty boxes to fill in"
+          };
+        } else if (item.kind === "cell") {
+          config = {
+            cells: parts.map(function (p, idx) { return idx === item.askedIndex; }),
+            cellValues: parts.map(function () { return ""; }),
+            cellLabels: parts.map(function (p, idx) {
+              return idx === item.askedIndex
+                ? p + " times " + item.multiplier + ". Type the highlighted cell."
+                : "";
+            }),
+            labelSuffix: " with one empty cell"
+          };
+        } else {
+          return null;
+        }
+        config.displayParts = parts.slice();
+        config.displayCells = parts.map(function (p, idx) {
+          if (config.cells && config.cells[idx]) return "?";
+          if (item.kind === "split") return "?";
+          return String(p * item.multiplier);
+        });
+        return config;
+      }
+
+      function renderQuestionBox(item) {
+        var typed = (item.kind === "product" || item.kind === "split" || item.kind === "cell")
+          ? typedConfigFor(item)
+          : null;
+        if (item.kind === "product") {
           renderBox(el.boxWrap, item, {
-            displayCells: partsP.map(function () { return "?"; })
+            displayCells: typed.displayCells,
+            typed: typed
           });
         } else if (item.kind === "split") {
-          var parts = splitParts(item.multiplicand);
           renderBox(el.boxWrap, item, {
-            displayCells: parts.map(function () { return "?"; }),
-            displayParts: parts.map(function () { return "?"; }),
-            labelSuffix: " split"
+            displayCells: typed.displayCells,
+            displayParts: typed.displayParts.map(function () { return "?"; }),
+            typed: typed,
+            labelSuffix: typed.labelSuffix
           });
         } else if (item.kind === "cell") {
-          var partsC = splitParts(item.multiplicand);
-          var trueC = partsC.map(function (p) { return p * item.multiplier; });
-          var dispC = trueC.map(function (v, idx) {
-            return idx === item.askedIndex ? "?" : String(v);
+          renderBox(el.boxWrap, item, {
+            displayCells: typed.displayCells,
+            askedIndex: item.askedIndex,
+            typed: typed,
+            labelSuffix: typed.labelSuffix
           });
-          renderBox(el.boxWrap, item, { displayCells: dispC, askedIndex: item.askedIndex });
         } else if (item.kind === "add") {
           var partsA = splitParts(item.multiplicand);
           var cellsA = partsA.map(function (p) { return p * item.multiplier; });
@@ -2008,6 +2205,7 @@
         var i;
 
         state.answered = false;
+        state.boxesChecked = false;
         state.hintLevel = 0;
         state.lastAttemptItem = item;
         state.lastAttemptQueued = false;
@@ -2063,19 +2261,42 @@
         if (state.mode === "recall") {
           el.thinkBox.classList.add("hidden");
           el.optionsList.classList.add("hidden");
+          el.typedStatus.classList.add("hidden");
           el.recallBox.classList.remove("hidden");
-          el.revealAnswerBtn.classList.remove("hidden");
+          if (typedConfigFor(item)) {
+            el.recallBox.classList.add("hidden");
+            el.revealAnswerBtn.classList.add("hidden");
+            el.thinkBox.classList.remove("hidden");
+            el.thinkPrompt.textContent = "Fill in the empty boxes, then tap Check My Boxes. Once they are right, you can reveal the answer.";
+          } else {
+            el.revealAnswerBtn.classList.remove("hidden");
+          }
+          if (typedConfigFor(item)) {
+            el.recallBox.classList.add("hidden");
+          }
           el.recallAnswerWrap.classList.add("hidden");
           el.recallAnswerTitle.textContent = "Answer: " + item.answer;
           el.recallAnswerBody.textContent = item.rationale;
         } else {
           el.recallBox.classList.add("hidden");
+          el.typedStatus.classList.add("hidden");
           if (state.thinkFirst) {
             el.thinkBox.classList.remove("hidden");
             el.optionsList.classList.add("hidden");
+            if (typedConfigFor(item)) {
+              el.thinkPrompt.textContent = "Fill in the empty boxes, then tap Check My Boxes to see the choices.";
+            } else {
+              el.thinkPrompt.textContent = "Try working the box in your head first, then tap Check My Boxes to see the choices.";
+            }
           } else {
-            el.thinkBox.classList.add("hidden");
-            el.optionsList.classList.remove("hidden");
+            if (typedConfigFor(item)) {
+              el.thinkBox.classList.remove("hidden");
+              el.optionsList.classList.add("hidden");
+              el.thinkPrompt.textContent = "Fill in the empty boxes, then tap Check My Boxes to see the choices.";
+            } else {
+              el.thinkBox.classList.add("hidden");
+              el.optionsList.classList.remove("hidden");
+            }
           }
         }
       }
@@ -2133,6 +2354,13 @@
         }
 
         requeued = applyOutcome(item, outcome);
+
+        if (typedConfigFor(item)) {
+          var inputs = el.boxWrap.querySelectorAll(".box-input");
+          for (i = 0; i < inputs.length; i += 1) {
+            inputs[i].disabled = true;
+          }
+        }
 
         if (item.kind === "error") {
           renderBox(el.boxWrap, item, {
@@ -2197,6 +2425,12 @@
         }
 
         requeued = applyOutcome(item, outcome);
+        if (typedConfigFor(item)) {
+          var recallInputs = el.boxWrap.querySelectorAll(".box-input");
+          for (var ri = 0; ri < recallInputs.length; ri += 1) {
+            recallInputs[ri].disabled = true;
+          }
+        }
         el.recallKnewBtn.disabled = true;
         el.recallAgainBtn.disabled = true;
 
@@ -2346,13 +2580,138 @@
         }
       });
 
-      el.revealChoicesBtn.addEventListener("click", function () {
-        var firstOption;
-        el.thinkBox.classList.add("hidden");
-        el.optionsList.classList.remove("hidden");
-        firstOption = el.optionsList.querySelector(".option-btn");
-        if (firstOption) {
-          firstOption.focus();
+      el.checkBoxesBtn.addEventListener("click", function () {
+        var item = state.queue[state.index];
+        var config = typedConfigFor(item);
+        var parts = splitParts(item.multiplicand);
+        var expected = expectedTypedValues(item);
+        var rawValues = [];
+        var input = null;
+        var i;
+        var res;
+        var firstWrong = null;
+        var allFilled = true;
+
+        if (state.answered || state.boxesChecked) return;
+
+        if (!config) {
+          el.optionsList.classList.remove("hidden");
+          el.thinkBox.classList.add("hidden");
+          var firstOption = el.optionsList.querySelector(".option-btn");
+          if (firstOption) firstOption.focus();
+          return;
+        }
+
+        if (item.kind === "split") {
+          for (i = 0; i < parts.length; i += 1) {
+            input = el.boxWrap.querySelector('[data-typed-top="' + i + '"]');
+            rawValues.push(input ? input.value : "");
+          }
+        } else if (item.kind === "cell") {
+          input = el.boxWrap.querySelector('[data-typed-cell="' + item.askedIndex + '"]');
+          rawValues.push(input ? input.value : "");
+        } else {
+          for (i = 0; i < parts.length; i += 1) {
+            input = el.boxWrap.querySelector('[data-typed-cell="' + i + '"]');
+            rawValues.push(input ? input.value : "");
+          }
+        }
+
+        res = gradeTypedEntry(item, rawValues);
+
+        for (i = 0; i < rawValues.length; i += 1) {
+          if (String(rawValues[i]).trim() === "") allFilled = false;
+        }
+
+        if (res.allRight) {
+          state.boxesChecked = true;
+          var typed2 = Object.assign({}, config, {
+            disabled: true
+          });
+          if (item.kind === "split") {
+            typed2.topRight = parts.map(function () { return true; });
+            typed2.cellRight = parts.map(function () { return true; });
+          } else {
+            typed2.cellRight = parts.map(function (p, idx) {
+              return item.kind === "cell" ? idx === item.askedIndex : true;
+            });
+          }
+          typed2.topValues = config.topValues ? rawValues.slice() : undefined;
+          typed2.cellValues = item.kind === "split" ? parts.map(function () { return ""; }) : rawValues.slice();
+          if (item.kind === "cell") {
+            typed2.cellValues = parts.map(function (p, idx) {
+              return idx === item.askedIndex ? rawValues[0] : "";
+            });
+          }
+          renderBox(el.boxWrap, item, {
+            displayCells: typed2.displayCells,
+            displayParts: item.kind === "split" ? parts.map(function () { return "?"; }) : undefined,
+            askedIndex: item.kind === "cell" ? item.askedIndex : undefined,
+            typed: typed2,
+            eqText: item.kind === "add" ? undefined : undefined,
+            labelSuffix: typed2.labelSuffix
+          });
+          el.typedStatus.textContent = "Your boxes check out. Now pick the final answer below.";
+          el.typedStatus.className = "typed-status is-success";
+          el.typedStatus.classList.remove("hidden");
+          el.thinkBox.classList.add("hidden");
+          if (state.mode === "recall") {
+            el.recallBox.classList.remove("hidden");
+            el.revealAnswerBtn.classList.remove("hidden");
+            el.revealAnswerBtn.focus();
+          } else {
+            el.optionsList.classList.remove("hidden");
+            var firstOpt = el.optionsList.querySelector(".option-btn");
+            if (firstOpt) firstOpt.focus();
+          }
+        } else {
+          var typedRetry = Object.assign({}, config, {});
+          if (item.kind === "split") {
+            typedRetry.topRight = res.results.map(function (r) { return r.isRight; });
+            typedRetry.topWrong = res.results.map(function (r) { return !r.isRight; });
+            typedRetry.topDisabled = res.results.map(function (r) { return r.isRight; });
+            typedRetry.cellRight = parts.map(function () { return false; });
+            typedRetry.cellWrong = parts.map(function () { return false; });
+            typedRetry.topValues = rawValues.slice();
+            typedRetry.cellValues = parts.map(function () { return ""; });
+          } else if (item.kind === "cell") {
+            typedRetry.cellRight = parts.map(function (p, idx) { return idx === item.askedIndex && res.results[0].isRight; });
+            typedRetry.cellWrong = parts.map(function (p, idx) { return idx === item.askedIndex && !res.results[0].isRight; });
+            typedRetry.cellDisabled = parts.map(function (p, idx) { return idx === item.askedIndex && res.results[0].isRight; });
+            typedRetry.cellValues = parts.map(function (p, idx) { return idx === item.askedIndex ? rawValues[0] : ""; });
+          } else {
+            typedRetry.cellRight = res.results.map(function (r) { return r.isRight; });
+            typedRetry.cellWrong = res.results.map(function (r) { return !r.isRight; });
+            typedRetry.cellDisabled = res.results.map(function (r) { return r.isRight; });
+            typedRetry.cellValues = rawValues.slice();
+          }
+          renderBox(el.boxWrap, item, {
+            displayCells: typedRetry.displayCells,
+            displayParts: item.kind === "split" ? parts.map(function () { return "?"; }) : undefined,
+            askedIndex: item.kind === "cell" ? item.askedIndex : undefined,
+            typed: typedRetry,
+            labelSuffix: typedRetry.labelSuffix
+          });
+          el.typedStatus.textContent = allFilled
+            ? "Nice try. The boxes without a check need fixing. Change only the red boxes, then tap Check My Boxes again."
+            : "A few boxes are still empty. Fill every empty box, then tap Check My Boxes.";
+          el.typedStatus.className = "typed-status is-retry";
+          el.typedStatus.classList.remove("hidden");
+          el.checkBoxesBtn.focus();
+          for (i = 0; i < res.results.length; i += 1) {
+            if (!res.results[i].isRight) { firstWrong = i; break; }
+          }
+          if (!allFilled) {
+            var emptyInput = null;
+            if (item.kind === "cell") {
+              emptyInput = el.boxWrap.querySelector('[data-typed-cell="' + item.askedIndex + '"]');
+            } else if (item.kind === "split") {
+              emptyInput = el.boxWrap.querySelector('[data-typed-top="' + (firstWrong || 0) + '"]');
+            } else {
+              emptyInput = el.boxWrap.querySelector('[data-typed-cell="' + (firstWrong || 0) + '"]');
+            }
+            if (emptyInput) emptyInput.focus();
+          }
         }
       });
 
