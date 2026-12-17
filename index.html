@@ -719,6 +719,30 @@
         return { text: when + ' \u00b7 All caught up', tone: 'ok' };
       }
 
+      function parseQuizDateMs(value) {
+        if (typeof value !== 'string' || !value.trim()) {
+          return null;
+        }
+        var parsed = Date.parse(value.trim());
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function sortQuizItems(items) {
+        if (!Array.isArray(items)) return [];
+        return items.slice().sort(function (a, b) {
+          var aDate = typeof a.dateMs === 'number' && Number.isFinite(a.dateMs) ? a.dateMs : Number.MAX_SAFE_INTEGER;
+          var bDate = typeof b.dateMs === 'number' && Number.isFinite(b.dateMs) ? b.dateMs : Number.MAX_SAFE_INTEGER;
+          if (bDate !== aDate) {
+            return bDate - aDate;
+          }
+          var titleCmp = String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+          if (titleCmp !== 0) {
+            return titleCmp;
+          }
+          return String(a.path || '').localeCompare(String(b.path || ''), undefined, { sensitivity: 'base' });
+        });
+      }
+
       if (typeof window === 'undefined' || typeof document === 'undefined') {
         if (typeof module !== 'undefined' && module.exports) {
           module.exports = {
@@ -730,7 +754,9 @@
             normalizeManifestPaths: normalizeManifestPaths,
             formatFilename: formatFilename,
             resolveRepoConfig: resolveRepoConfig,
-            getProgressBadge: getProgressBadge
+            getProgressBadge: getProgressBadge,
+            parseQuizDateMs: parseQuizDateMs,
+            sortQuizItems: sortQuizItems
           };
         }
         return;
@@ -1037,11 +1063,12 @@
         return normalizeManifestPaths(paths);
       }
 
-      async function enhanceTitles(items, generation) {
+      async function enhanceTitles(items, generation, forceRefresh) {
         var slice = items.slice(0, MAX_TITLE_FETCHES);
         var parser = typeof DOMParser === 'function' ? new DOMParser() : null;
         if (!parser) return;
 
+        var fetchMode = forceRefresh ? 'no-store' : 'default';
         var concurrency = 5;
         var index = 0;
 
@@ -1051,19 +1078,20 @@
             var current = slice[index];
             index += 1;
             try {
-              var res = await fetch(current.url);
+              var res = await fetch(current.url, { cache: fetchMode });
               if (!res.ok || generation !== loadGeneration) continue;
               var html = await res.text();
               var doc = parser.parseFromString(html, 'text/html');
               var parsedTitle = doc && doc.title ? doc.title.trim() : '';
               if (parsedTitle && generation === loadGeneration) {
                 current.title = parsedTitle;
-                if (current.headingEl) {
-                  current.headingEl.textContent = parsedTitle;
-                }
+              }
+              var dateMeta = doc ? doc.querySelector('meta[name="quiz-date"]') : null;
+              if (dateMeta && generation === loadGeneration) {
+                current.dateMs = parseQuizDateMs(dateMeta.getAttribute('content'));
               }
             } catch (err) {
-              // Ignore per-file title lookup errors; formatted filename remains shown.
+              // Ignore per-file metadata lookup errors; formatted filename remains shown.
             }
           }
         }
@@ -1091,15 +1119,19 @@
               path: repoPath,
               title: formatFilename(repoPath),
               url: buildTestUrl(repoPath, siteBaseUrl),
+              dateMs: null,
               headingEl: null
             };
           });
 
+          await enhanceTitles(allItems, generation, forceRefresh);
+          if (generation !== loadGeneration) return;
+
+          allItems = sortQuizItems(allItems);
           renderTestList();
           if (forceRefresh) {
             announce('Refreshed test list');
           }
-          enhanceTitles(allItems, generation);
         } catch (err) {
           if (generation !== loadGeneration) return;
           allItems = [];
