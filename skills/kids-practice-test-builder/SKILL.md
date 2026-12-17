@@ -15,7 +15,7 @@ Build scientifically backed, phone-friendly, Family-Link-safe, antislop-verified
 1. **Zero external dependencies (Family Link safe):**
    - Each test MUST be **one self-contained `.html` file** with all CSS, JavaScript, and optional diagrams (inline SVG) embedded directly inside the file.
    - **NEVER** include external `<link>` (Google Fonts, CSS), `<script src>`, `<img src>`, CDNs, or `http://`/`https://` URLs. Kids' devices use Google Family Link **"Only allow approved sites"** with only `ainewtothegame.github.io` approved, so any external domain will fail or be blocked.
-   - Include `<meta name="robots" content="noindex, nofollow">`.
+   - Include `<meta name="robots" content="noindex, nofollow">` and `<meta name="quiz-date" content="YYYY-MM-DDTHH:MM:SSZ">` (set to the current timestamp so `index.html` automatically places newer quizzes at the top).
    - Navigation back to the index uses relative same-origin `href="./"`.
 2. **Privacy:** The repository is public (required for free GitHub Pages). Never include full/last names, school names, teacher names, home addresses, or other PII. First names only if requested (e.g., Hailey or Emma).
 3. **Clean URLs & Jekyll compatibility:**
